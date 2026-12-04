@@ -627,3 +627,20 @@ input:disabled { opacity: 0.45; }
 .ribbon i .ic { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .ic--h { width: 1.1em; height: 1.1em; vertical-align: -0.12em; }
 [dir='rtl'] .ic--flip { transform: scaleX(-1); }
+
+/* ── WhatsApp ordering & sharing ── */
+.btn--wa { color: #fff; background: #1faa59; box-shadow: 0 10px 24px -12px rgba(31, 170, 89, 0.8); }
+.btn--wa:hover { background: #178a48; }
+.btn--wa .ic, .wa-float .ic { width: 24px; height: 24px; }
+.pdp__buy + .err + .btn--wa, .pdp__buy ~ .btn--wa { margin-top: 10px; }
+.pdp__wa { margin: 6px 0 0; font-size: 0.82rem; color: var(--muted, #6b655c); text-align: center; }
+.or { display: flex; align-items: center; gap: 12px; margin: 12px 0; color: var(--muted, #6b655c); font-size: 0.85rem; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid currentColor; opacity: 0.3; }
+.pdp__brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pdp__share { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; text-transform: none; letter-spacing: 0; }
+.pdp__share .ic { width: 18px; height: 18px; }
+.pdp__share:hover { background: var(--ink); color: #fff; }
+.wa-float { position: fixed; inset-block-end: 18px; inset-inline-end: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px 12px 14px; border-radius: 999px; color: #fff; background: #1faa59; font-weight: 700; text-decoration: none; box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.45); transition: transform 0.2s; }
+.wa-float:hover { transform: translateY(-2px); background: #178a48; }
+@media (max-width: 860px) { .wa-float { padding: 14px; inset-block-end: 14px; inset-inline-end: 14px; } .wa-float span { display: none; } }
+@media print { .wa-float { display: none; } }
