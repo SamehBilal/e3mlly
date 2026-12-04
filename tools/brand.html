@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Draws the app icons and the social share card from the site's own drawn gift icon.
+     tools/make-images.mjs screenshots this page with Edge headless: ?kind=icon|maskable|og -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Manrope:wght@600;800&family=Reem+Kufi:wght@700&display=swap">
+<style>
+	html, body { margin: 0; overflow: hidden; }
+	.ic { display: block; }
+	.ic__ink { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; filter: url(#e3-rough); }
+	.ic__ink .ic__dot { fill: currentColor; stroke: none; }
+	.ic__spot { fill: #ffd66b; stroke: none; transform: translate(2px, 2px); }
+	.icon { width: 100vw; height: 100vh; display: grid; place-items: center; background: #E8452C; color: #fff; }
+	.icon .ic { width: 78vw; height: 78vw; }
+	.icon .ic__spot { fill: #ffd66b; opacity: .9; }
+	.icon .ic__ink { stroke-width: 3; }
+	.maskable .ic { width: 56vw; height: 56vw; }
+	.og { width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 72px; background: #F7F3EC; color: #1c1b19; font-family: Manrope, sans-serif; display: grid; grid-template-columns: 1fr 420px; gap: 40px; align-items: center; position: relative; }
+	.og h1 { font: 600 76px/1.02 Fraunces, serif; margin: 22px 0 18px; letter-spacing: -1.5px; }
+	.og h1 em { color: #E8452C; }
+	.og p { font-size: 27px; line-height: 1.4; margin: 0; color: #4a463f; max-width: 620px; }
+	.og .logo { display: flex; align-items: center; gap: 14px; font: 800 40px Manrope, sans-serif; }
+	.og .logo .ic { width: 64px; height: 64px; color: #E8452C; }
+	.og .logo small { font: 700 30px 'Reem Kufi', sans-serif; color: #8a8378; }
+	.og .art { height: 100%; border-radius: 40px; background: #E8452C; color: #fff; display: grid; place-items: center; }
+	.og .art .ic { width: 340px; height: 340px; }
+	.og .tags { display: flex; gap: 12px; margin-top: 30px; }
+	.og .tags span { padding: 10px 20px; border: 2.5px solid #1c1b19; border-radius: 999px; font-weight: 800; font-size: 21px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<script type="module">
+	import { icon, ROUGH } from '../assets/js/icons.js';
+	const kind = new URLSearchParams(location.search).get('kind') || 'icon';
+	document.body.innerHTML = ROUGH + (kind === 'og'
+		? `<div class="og"><div>
+				<div class="logo">${icon('gift', '', true)}e3mlly <small>اعملّي</small></div>
+				<h1>Gifts that <em>say it.</em></h1>
+				<p>Tell us who it’s for — we pick the gift, wrap it, print your card and deliver it as a surprise.</p>
+				<div class="tags"><span>Anonymous delivery</span><span>Your card</span><span>Pay on delivery</span></div>
+			</div><div class="art">${icon('gift', '', true)}</div></div>`
+		: `<div class="icon ${kind}">${icon('gift', '', true)}</div>`);
+	document.fonts.ready.then(() => document.body.dataset.ready = 1);
+</script>
+</body>
+</html>

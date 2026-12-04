@@ -86,10 +86,7 @@ export default {
 			const f = Object.fromEntries(new FormData(form));
 			const pay = { cod: L('Cash on delivery', 'كاش عند الاستلام'), card: L('Card on delivery', 'كارت عند الاستلام'), instapay: 'InstaPay' }[f.pay];
 			const who = [f.name && `${L('Name', 'الاسم')}: ${f.name}`, f.phone && `${L('Phone', 'التليفون')}: ${f.phone}`, `${L('Pay', 'الدفع')}: ${pay}`, f.note && `${L('Note', 'ملاحظة')}: ${f.note}`].filter(Boolean);
-			e.currentTarget.href = waLink(`${orderText(cart.all())}
-
-${who.join('
-')}`);
+			e.currentTarget.href = waLink(`${orderText(cart.all())}\n\n${who.join('\n')}`);
 		};
 		form.onsubmit = (e) => {
 			e.preventDefault();

@@ -16,6 +16,7 @@ export function shareUrl(hash = location.hash) {
 	const [path, qs] = hash.replace(/^#\/?/, '').split('?');
 	const [name, id] = path.split('/');
 	const q = new URLSearchParams(qs || '');
+	if (!name) return SITE;
 	if (name === 'p' && id) return `${SITE}p/${id}/`;
 	if (name === 'shop' && q.get('for') && !q.get('cat')) return `${SITE}for/${q.get('for')}/`;
 	if (name === 'shop' && q.get('cat') && !q.get('for')) return `${SITE}moment/${q.get('cat')}/`;
@@ -63,7 +64,7 @@ export function lineText(l) {
 		: d.mode === 'self' ? L('Wrapped, delivered to me', 'متغلفة وتوصلّي') + (city ? `, ${city}` : '') : L('I’ll pick it up', 'هعدي آخدها');
 	const rows = [
 		`*${l.qty || 1}× ${t(p.name)}* (${p.brand}) — ${money(linePrice(l))}`,
-		...p.opts.map((o) => `• ${t(o.name)}: ${l.opts?.[o.id]}`),
+		...p.opts.filter((o) => l.opts?.[o.id]).map((o) => `• ${t(o.name)}: ${l.opts[o.id]}`),
 		...p.text.filter((x) => l.text?.[x.id]).map((x) => `• ${t(x.name)}: “${l.text[x.id]}”`),
 		`• ${L('Wrap', 'التغليف')}: ${t(WRAPS.find((w) => w.id === l.wrap)?.name)}`,
 		`• ${L('Delivery', 'التوصيل')}: ${where}${d.mode !== 'pickup' && d.date ? ` · ${d.date}` : ''}`,

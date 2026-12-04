@@ -45,9 +45,12 @@ Then open http://localhost:5180. It also runs as-is on GitHub Pages.
 | `assets/js/core.js` | Language, money, the cart, saved gifts and orders (localStorage), the recipient link |
 | `assets/js/icons.js` | The drawn icon set — `icon(name, cls, spot)` returns an inline SVG |
 | `assets/js/ui.js` | The gift card, wrapped box, photo tile (with emoji fallback), price tag and product card |
-| `assets/js/app.js` | Header, footer, router |
+| `assets/js/share.js` | WhatsApp orders (`WHATSAPP` = the shop number), share links, and the page's meta tags |
+| `assets/js/app.js` | Header, footer, router, the floating WhatsApp button |
 | `assets/js/pages/*.js` | One file per page |
 | `assets/css/app.css` | All styles |
+| `manifest.webmanifest`, `sw.js` | The installable app: icons, screenshots, shortcuts, and offline support |
+| `p/`, `for/`, `moment/`, `shop/`, `finder/` | Share pages — generated, see below |
 
 To add a gift, add an entry to `PRODUCTS` in `data.js`; the shop, the categories' counts and the finder pick it up. Give it a Wikimedia
 Commons `photo` credit and fetch the image once:
@@ -57,7 +60,24 @@ node tools/fetch-photos.mjs
 ```
 
 It saves `assets/img/<id>.jpg` (800px wide) and skips photos already there. If a photo is missing the tile shows the
-product's emoji instead.
+product's drawn icon instead.
+
+## Sharing, WhatsApp and the app
+
+- **WhatsApp orders.** "Order on WhatsApp" on every gift and in the cart sends the whole order — options, engraving, wrap, card, delivery, extras, total — as one message. Put the shop's number in `WHATSAPP` in `assets/js/share.js` (international form, no +, e.g. `201012345678`); while it's empty WhatsApp asks which chat to send it to.
+- **Link previews.** WhatsApp, Messenger and Facebook don't run JavaScript and ignore everything after `#`, so each gift, collection and moment has a small static page (`p/<id>/`, `for/<id>/`, `moment/<id>/`) with its own title, description and photo that forwards to the store. Share links and WhatsApp messages use those. After changing the catalogue, rebuild them (and `sitemap.xml`):
+
+  ```powershell
+  node tools/build-share.mjs
+  ```
+
+- **App icons, share card and install screenshots** are drawn by `tools/brand.html` and shot with Edge headless (start the local server first):
+
+  ```powershell
+  node tools/make-images.mjs
+  ```
+
+- **Offline.** `sw.js` keeps the store's files; bump `VERSION` in it when you add a new script file.
 
 ## Not real yet
 
