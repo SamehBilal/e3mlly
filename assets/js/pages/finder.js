@@ -10,6 +10,7 @@ const ages = () => [[1, L('Baby', 'بيبي')], [5, '3–6'], [9, '7–12'], [15
 
 export default {
 	title: () => L('Gift finder', 'دوّرلي على هدية'),
+	meta: () => ({ desc: L('Describe them in one sentence — age, what they love, the occasion, your budget — and get real gifts picked for them, with the reasons why.', 'اوصفه في جملة — سنه وبيحب إيه والمناسبة وميزانيتك — وخد هدايا حقيقية مختارة له، ومعاها السبب.') }),
 	render(_, q) {
 		return `<section class="finder wrap">
 			<header class="finder__head">

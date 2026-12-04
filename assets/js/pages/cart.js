@@ -22,6 +22,7 @@ export const lineSummary = (l) => {
 
 export default {
 	title: () => L('Your cart', 'السلة'),
+	meta: () => ({ desc: L('Your gifts, wrapped and carded — pay on delivery or order on WhatsApp.', 'هداياك متغلفة ومعاها الكارت — ادفع عند الاستلام أو اطلب على واتساب.') }),
 	render() {
 		const lines = cart.all();
 		if (!lines.length) return `<section class="wrap phead empty-cart">

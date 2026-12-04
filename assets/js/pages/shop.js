@@ -23,6 +23,7 @@ const sel = (id, label, opts, v) => `<label class="fbar__sel"><span>${label}</sp
 
 export default {
 	title: (_, q) => subject(q).name,
+	meta: (_, q) => { const r = recById(q.for), c = catById(q.cat); const id = r ? r.ids[0] : c?.cover; return { desc: subject(q).about, image: id ? `assets/img/${id}.jpg` : undefined }; },
 	render(_, q) {
 		const s = subject(q);
 		return `<section class="wrap coll">

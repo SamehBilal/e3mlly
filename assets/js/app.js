@@ -4,6 +4,7 @@ import { L, t, esc, LANG, setLang, applyLang, cart, favs, num, $ } from './core.
 import { CATEGORIES, RECIPIENTS } from './data.js';
 import { icon, ROUGH } from './icons.js';
 import { toast } from './ui.js';
+import { waLink, setMeta, shareUrl } from './share.js';
 import home from './pages/home.js';
 import shop from './pages/shop.js';
 import product from './pages/product.js';
@@ -22,7 +23,16 @@ document.body.innerHTML = `${ROUGH}
 <div class="topbar" id="top"></div>
 <header class="hd" id="hd"></header>
 <main id="main" tabindex="-1"></main>
-<footer class="ft" id="ft"></footer>`;
+<footer class="ft" id="ft"></footer>
+<a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener"></a>`;
+
+/* the green button in the corner: a chat with us, about the page you're on */
+function waFloat() {
+	const a = $('#wa-float');
+	a.innerHTML = `${icon('whatsapp')}<span>${L('Order on WhatsApp', 'اطلب على واتساب')}</span>`;
+	a.setAttribute('aria-label', L('Chat with us on WhatsApp', 'كلمنا على واتساب'));
+	a.onclick = () => { a.href = waLink(`${L('Hi e3mlly! I need help with a gift.', 'أهلاً اعملّي! محتاج مساعدة في هدية.')}\n${shareUrl()}`); };
+}
 
 function header() {
 	const n = cart.count(), nf = favs.all().length;
@@ -50,7 +60,7 @@ function header() {
 		${RECIPIENTS.map((r) => `<a href="#/shop?for=${r.id}" data-for="${r.id}">${icon(r.icon)}${t(r.name)}</a>`).join('')}<hr>
 		${CATEGORIES.map((c) => `<a href="#/shop?cat=${c.id}" data-cat="${c.id}">${icon(c.icon)}${t(c.name)}</a>`).join('')}
 	</div></nav>`;
-	$('#lang').onclick = () => { setLang(LANG === 'ar' ? 'en' : 'ar'); header(); footer(); route(); };
+	$('#lang').onclick = () => { setLang(LANG === 'ar' ? 'en' : 'ar'); header(); footer(); waFloat(); route(); };
 	$('#hsearch').onsubmit = (e) => { e.preventDefault(); const v = e.target.q.value.trim(); location.hash = v ? `#/finder?q=${encodeURIComponent(v)}` : '#/finder'; };
 	mark();
 }
@@ -90,6 +100,7 @@ function route() {
 	old.replaceWith(main);
 	main.innerHTML = page.render(rest, q);
 	document.title = `${page.title ? page.title(rest, q) + ' · ' : ''}e3mlly — ${L('gifts that say it', 'هدايا بتقول اللي جواك')}`;
+	setMeta({ title: document.title, ...(page.meta?.(rest, q) || {}) });
 	mark();
 	page.after?.(main, rest, q);
 	document.body.dataset.page = name || 'home';
@@ -111,4 +122,8 @@ addEventListener('click', (e) => {
 });
 header();
 footer();
+waFloat();
 route();
+
+/* installable and works offline: see sw.js */
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

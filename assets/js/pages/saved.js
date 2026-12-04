@@ -6,6 +6,7 @@ import { icon } from '../icons.js';
 
 export default {
 	title: () => L('Saved gifts', 'الهدايا المحفوظة'),
+	meta: () => ({ desc: L('The gifts you hearted, saved on this device.', 'الهدايا اللي حفظتها على الجهاز ده.') }),
 	render() {
 		const list = favs.all().map(byId).filter(Boolean);
 		return `<section class="wrap phead">
