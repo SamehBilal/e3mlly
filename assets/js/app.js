@@ -1,7 +1,9 @@
 /* The shell: header, footer, language switch, cart count and a hash router (#/shop?cat=kids, #/p/starmap …),
    so the whole store is static files and runs on GitHub Pages. */
-import { L, t, LANG, setLang, applyLang, cart, num, $ } from './core.js';
-import { CATEGORIES } from './data.js';
+import { L, t, esc, LANG, setLang, applyLang, cart, favs, num, $ } from './core.js';
+import { CATEGORIES, RECIPIENTS } from './data.js';
+import { icon, ROUGH } from './icons.js';
+import { toast } from './ui.js';
 import home from './pages/home.js';
 import shop from './pages/shop.js';
 import product from './pages/product.js';
@@ -10,42 +12,67 @@ import cartPage from './pages/cart.js';
 import done from './pages/done.js';
 import ordersPage from './pages/orders.js';
 import open from './pages/open.js';
+import saved from './pages/saved.js';
 
-const ROUTES = { '': home, shop, p: product, finder, cart: cartPage, done, orders: ordersPage, open };
+const ROUTES = { '': home, shop, p: product, finder, cart: cartPage, done, orders: ordersPage, open, saved };
 
 applyLang();
-document.body.innerHTML = `
+document.body.innerHTML = `${ROUGH}
 <a class="skip" href="#main">${L('Skip to content', 'تخطى للمحتوى')}</a>
+<div class="topbar" id="top"></div>
 <header class="hd" id="hd"></header>
 <main id="main" tabindex="-1"></main>
 <footer class="ft" id="ft"></footer>`;
 
 function header() {
-	const n = cart.count();
-	$('#hd').innerHTML = `<div class="hd__in wrap">
-		<a class="logo" href="#/" aria-label="e3mlly">e3mlly <small>اعملّي</small></a>
-		<nav class="hd__nav" aria-label="${L('Main', 'الرئيسية')}">
-			<a href="#/shop" data-nav="shop">${L('Shop', 'المتجر')}</a>
-			<a href="#/finder" data-nav="finder">${L('Gift finder', 'دوّرلي على هدية')}</a>
-			<a href="#/shop?cat=couples">${L('Couples', 'للحبايب')}</a>
-			<a href="#/shop?cat=kids">${L('Kids', 'للأطفال')}</a>
-			<a href="#/shop?cat=family">${L('Family visit', 'زيارة عائلية')}</a>
-			<a href="#/orders" data-nav="orders">${L('My orders', 'طلباتي')}</a>
-		</nav>
-		<div class="hd__end">
-			<button class="hd__lang" type="button" id="lang" aria-label="${L('Switch to Arabic', 'Switch to English')}">${LANG === 'ar' ? 'EN' : 'ع'}</button>
-			<a class="hd__cart" href="#/cart" aria-label="${L(`Cart, ${n} items`, `السلة، ${num(n)}`)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5.5-1.5S9 8 12 8c3 0 6-1 5.5-1.5S13.5 5 12 8"/></svg><b ${n ? '' : 'hidden'}>${num(n)}</b></a>
-		</div>
+	const n = cart.count(), nf = favs.all().length;
+	const q = Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || ''));
+	$('#top').innerHTML = `<div class="wrap topbar__in">
+		<p class="topbar__start">${icon('truck')}${L('Next-day delivery in Cairo & Giza', 'توصيل تاني يوم في القاهرة والجيزة')}</p>
+		<p class="topbar__mid">${icon('mask')}${L('Send it anonymously — we never say who', 'ابعتها من غير اسم — عمرنا ما هنقول مين')}</p>
+		<p class="topbar__end"><a href="#/orders">${icon('box')}${L('Track an order', 'تتبع طلب')}</a><button type="button" id="lang" lang="${LANG === 'ar' ? 'en' : 'ar'}">${icon('globe')}${LANG === 'ar' ? 'English' : 'العربية'}</button></p>
 	</div>`;
+	$('#hd').innerHTML = `<div class="hd__in wrap">
+		<form class="hd__search" id="hsearch" role="search">
+			<input name="q" type="search" value="${esc(q.q || '')}" placeholder="${esc(L('Describe them — we’ll bring the gifts…', 'اوصفه — واحنا نجيبلك الهدايا…'))}" aria-label="${L('Describe who the gift is for', 'اوصف الهدية لمين')}">
+			<button type="submit" aria-label="${L('Find gifts', 'دوّر')}">${icon('search')}</button>
+		</form>
+		<a class="logo" href="#/" aria-label="e3mlly">${icon('gift', '', true)}e3mlly <small>اعملّي</small></a>
+		<div class="hd__end">
+			<a class="hd__btn" href="#/orders" data-nav="orders">${icon('user')}<span>${L('My orders', 'طلباتي')}</span></a>
+			<a class="hd__btn" href="#/saved" data-nav="saved" aria-label="${L(`Saved, ${nf}`, `المحفوظ، ${num(nf)}`)}">${icon('heart')}<b ${nf ? '' : 'hidden'}>${num(nf)}</b></a>
+			<a class="hd__btn hd__cart" href="#/cart" data-nav="cart" aria-label="${L(`Cart, ${n} items`, `السلة، ${num(n)}`)}">${icon('gift')}<b ${n ? '' : 'hidden'}>${num(n)}</b></a>
+		</div>
+	</div>
+	<nav class="hd__cats" aria-label="${L('Shop', 'المتجر')}"><div class="wrap">
+		<a href="#/finder" class="is-hot" data-nav="finder">${icon('sparkle')}${L('Gift finder', 'دوّرلي على هدية')}</a>
+		<a href="#/shop" data-nav="shop">${icon('bag')}${L('All gifts', 'كل الهدايا')}</a><hr>
+		${RECIPIENTS.map((r) => `<a href="#/shop?for=${r.id}" data-for="${r.id}">${icon(r.icon)}${t(r.name)}</a>`).join('')}<hr>
+		${CATEGORIES.map((c) => `<a href="#/shop?cat=${c.id}" data-cat="${c.id}">${icon(c.icon)}${t(c.name)}</a>`).join('')}
+	</div></nav>`;
 	$('#lang').onclick = () => { setLang(LANG === 'ar' ? 'en' : 'ar'); header(); footer(); route(); };
+	$('#hsearch').onsubmit = (e) => { e.preventDefault(); const v = e.target.q.value.trim(); location.hash = v ? `#/finder?q=${encodeURIComponent(v)}` : '#/finder'; };
+	mark();
+}
+
+/* which tab in the header is "here" */
+function mark() {
+	const raw = location.hash.replace(/^#\/?/, '');
+	const [path, qs] = raw.split('?');
+	const name = path.split('/')[0];
+	const q = Object.fromEntries(new URLSearchParams(qs || ''));
+	for (const a of document.querySelectorAll('[data-nav]')) a.toggleAttribute('aria-current', a.dataset.nav === name && !(name === 'shop' && (q.for || q.cat)));
+	for (const a of document.querySelectorAll('[data-for]')) a.toggleAttribute('aria-current', name === 'shop' && a.dataset.for === q.for);
+	for (const a of document.querySelectorAll('[data-cat]')) a.toggleAttribute('aria-current', name === 'shop' && !q.for && a.dataset.cat === q.cat);
 }
 
 function footer() {
 	$('#ft').innerHTML = `<div class="wrap ft__in">
-		<div><a class="logo" href="#/">e3mlly <small>اعملّي</small></a>
+		<div><a class="logo" href="#/">${icon('gift', '', true)}e3mlly <small>اعملّي</small></a>
 			<p>${L('Gift ideas, gift-wrapping and surprises — from one sentence about someone you love.', 'أفكار هدايا وتغليف ومفاجآت — من جملة واحدة عن حد بتحبه.')}</p></div>
-		<div><h4>${L('Shop by', 'تسوق حسب')}</h4>${CATEGORIES.map((c) => `<a href="#/shop?cat=${c.id}">${c.emoji} ${t(c.name)}</a>`).join('')}</div>
-		<div><h4>${L('Help', 'مساعدة')}</h4><a href="#/finder">${L('Gift finder', 'دوّرلي على هدية')}</a><a href="#/orders">${L('Track an order', 'تتبع طلب')}</a><a href="#/?s=faq">${L('FAQ', 'أسئلة')}</a></div>
+		<div><h4>${L('Shop by', 'تسوق حسب')}</h4>${RECIPIENTS.map((r) => `<a href="#/shop?for=${r.id}">${t(r.name)}</a>`).join('')}${CATEGORIES.map((c) => `<a href="#/shop?cat=${c.id}">${t(c.name)}</a>`).join('')}</div>
+		<div><h4>${L('Help', 'مساعدة')}</h4><a href="#/finder">${L('Gift finder', 'دوّرلي على هدية')}</a><a href="#/orders">${L('Track an order', 'تتبع طلب')}</a><a href="#/?s=faq">${L('FAQ', 'أسئلة')}</a><a href="#/saved">${L('Saved gifts', 'الهدايا المحفوظة')}</a></div>
+			<div><h4>${L('We accept', 'طرق الدفع')}</h4><p class="ft__pay">${icon('cash')}${L('Cash on delivery', 'كاش عند الاستلام')}</p><p class="ft__pay">${icon('card')}${L('Card on delivery', 'كارت عند الاستلام')}</p><p class="ft__pay">${icon('bolt')}InstaPay</p></div>
 	</div><p class="wrap ft__small">© ${new Date().getFullYear()} e3mlly · ${L('Made in Egypt', 'صنع في مصر')} · ${L('Prices are approximate and confirmed by phone. Product photos from Wikimedia Commons, credited on each product.', 'الأسعار تقريبية وبتتأكد بالتليفون. صور المنتجات من ويكيميديا كومنز، ومذكور صاحب كل صورة في صفحة المنتج.')}</p>`;
 }
 
@@ -63,7 +90,7 @@ function route() {
 	old.replaceWith(main);
 	main.innerHTML = page.render(rest, q);
 	document.title = `${page.title ? page.title(rest, q) + ' · ' : ''}e3mlly — ${L('gifts that say it', 'هدايا بتقول اللي جواك')}`;
-	for (const a of document.querySelectorAll('[data-nav]')) a.toggleAttribute('aria-current', a.dataset.nav === name);
+	mark();
 	page.after?.(main, rest, q);
 	document.body.dataset.page = name || 'home';
 	const to = q.s && document.getElementById(q.s);
@@ -73,6 +100,15 @@ function route() {
 
 addEventListener('hashchange', route);
 addEventListener('cart', header);
+/* the heart on any product card, anywhere */
+addEventListener('click', (e) => {
+	const b = e.target.closest('[data-fav]');
+	if (!b) return;
+	e.preventDefault();
+	const on = favs.toggle(b.dataset.fav);
+	for (const x of document.querySelectorAll(`[data-fav="${b.dataset.fav}"]`)) { x.setAttribute('aria-pressed', on); x.classList.toggle('is-on', on); }
+	toast(on ? L('Saved — find it under the heart', 'اتحفظت — هتلاقيها في القلب') : L('Removed from saved', 'اتشالت من المحفوظ'));
+});
 header();
 footer();
 route();

@@ -1,9 +1,10 @@
 /* One gift, made yours in five steps: the options and engraving, the wrapping, the card, how it travels, and extras.
    The left side is a live preview — the gift, the wrapped box, the card — and the price, all updating as you choose.
    #/p/<id>?edit=<cart key> reopens a cart line to change it. */
-import { L, t, esc, $, $$, money, cart, linePrice, deliveryFee } from '../core.js';
+import { L, t, esc, $, $$, money, cart, favs, linePrice, deliveryFee } from '../core.js';
 import { byId, catById, WRAPS, CARDS, FONTS, DELIVERY, ADDONS, CITIES, PRODUCTS, commonsUrl } from '../data.js';
 import { tile, tag, giftBox, giftCard, productCard, chip, toast } from '../ui.js';
+import { icon } from '../icons.js';
 
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
 const ph = (v) => esc(t(v));
@@ -39,7 +40,7 @@ export default {
 					<dl id="pv-sum"></dl>
 					<p class="sum__total"><span>${L('Total', 'الإجمالي')}</span><b id="pv-total"></b></p>
 					<div class="qty" role="group" aria-label="${L('Quantity', 'الكمية')}"><button type="button" data-q="-1" aria-label="${L('One less', 'أقل')}">−</button><output id="qty">${s.qty}</output><button type="button" data-q="1" aria-label="${L('One more', 'أكتر')}">+</button></div>
-					<button class="btn btn--main btn--block" type="button" id="add">${old ? L('Save changes', 'احفظ التعديل') : L('Add to cart', 'أضف للسلة')} 🛍️</button>
+					<div class="pdp__buy"><button class="btn btn--main btn--block" type="button" id="add">${icon('bag')}${old ? L('Save changes', 'احفظ التعديل') : L('Add to cart', 'أضف للسلة')}</button><button type="button" class="pcard__fav pdp__fav${favs.has(p.id) ? ' is-on' : ''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${L('Save', 'احفظ')}">${icon('heart')}</button></div>
 					<p class="err" id="err" role="alert" hidden></p>
 				</div>
 			</aside>
@@ -48,7 +49,7 @@ export default {
 				<header class="pdp__head">
 					<p class="pdp__brand">${esc(p.brand)}</p>
 					<h1>${esc(t(p.name))}</h1>
-					<p class="pdp__price">${tag(money(p.price))}<small>${p.cats.map((c) => `${catById(c).emoji} ${t(catById(c).name)}`).join(' · ')}</small></p>
+					<p class="pdp__price">${tag(money(p.price))}<span class="pdp__cats">${p.cats.map((c) => `<a href="#/shop?cat=${c}">${icon(catById(c).icon)}${t(catById(c).name)}</a>`).join('')}</span></p>
 					<p class="lede">${esc(t(p.desc))}</p>
 					<p class="credit">${L('Photo', 'الصورة')}: <a href="${commonsUrl(p.photo.file)}" target="_blank" rel="noopener">${esc(p.photo.by)}</a>, ${esc(p.photo.lic)} · Wikimedia Commons</p>
 				</header>
@@ -70,15 +71,15 @@ export default {
 					</div>
 					<label class="field"><span>${L('Your message', 'رسالتك')} <small id="left"></small></span><textarea data-c="msg" rows="4" maxlength="240" placeholder="${L('Write it the way you’d say it…', 'اكتبها زي ما هتقولها…')}">${esc(s.card.msg)}</textarea></label>
 					<div class="ideas"><small>${L('Stuck? Try one:', 'مش عارف تكتب إيه؟ جرب:')}</small>${[
-						L('Just because. ♥', 'من غير مناسبة. ♥'), L('You deserve something nice today.', 'تستاهل حاجة حلوة النهارده.'),
-						L('Guess who? 👀', 'خمن مين؟ 👀'), L('Thank you for everything — truly.', 'شكراً على كل حاجة — بجد.'),
+						L('Just because.', 'من غير مناسبة.'), L('You deserve something nice today.', 'تستاهل حاجة حلوة النهارده.'),
+						L('Guess who?', 'خمن مين؟'), L('Thank you for everything — truly.', 'شكراً على كل حاجة — بجد.'),
 						L('Happy birthday! The best is yet to come.', 'كل سنة وانت طيب! اللي جاي أحلى.')].map((x) => `<button type="button" class="chip chip--sm">${x}</button>`).join('')}</div>
-					<label class="switch"><input type="checkbox" id="anon"${s.card.anon ? ' checked' : ''}><span></span><div><b>🕵️ ${L('Send it anonymously', 'ابعتها من غير اسم')}</b><small>${L('The card is signed “a secret admirer”, and we never say your name.', 'الكارت هيتمضي «معجب سري»، ومش هنقول اسمك أبداً.')}</small></div></label>`)}
+					<label class="switch"><input type="checkbox" id="anon"${s.card.anon ? ' checked' : ''}><span></span><div><b>${icon('mask')}${L('Send it anonymously', 'ابعتها من غير اسم')}</b><small>${L('The card is signed “a secret admirer”, and we never say your name.', 'الكارت هيتمضي «معجب سري»، ومش هنقول اسمك أبداً.')}</small></div></label>`)}
 
 				${step(4, L('How does it get there?', 'توصل إزاي؟'), `
-					<div class="ways ways--pick" role="radiogroup">${DELIVERY.map((x) => `<button type="button" role="radio" class="way${x.id === d.mode ? ' is-on' : ''}" aria-checked="${x.id === d.mode}" data-mode="${x.id}"><span class="way__e">${x.emoji}</span><b>${t(x.name)}</b><small>${t(x.line)}</small><i>${x.fee ? money(x.fee) : L('Free', 'مجاناً')}</i></button>`).join('')}</div>
+					<div class="ways ways--pick" role="radiogroup">${DELIVERY.map((x) => `<button type="button" role="radio" class="way${x.id === d.mode ? ' is-on' : ''}" aria-checked="${x.id === d.mode}" data-mode="${x.id}"><span class="way__e">${icon(x.icon, "ic--lg", true)}</span><b>${t(x.name)}</b><small>${t(x.line)}</small><i>${x.fee ? money(x.fee) : L('Free', 'مجاناً')}</i></button>`).join('')}</div>
 					<div id="dl-surprise" class="dl"${d.mode === 'surprise' ? '' : ' hidden'}>
-						<p class="hint">🎁 ${L('Their details — we call them only to arrange the drop-off, never to say who it’s from.', 'بياناتهم — هنكلمهم بس عشان ميعاد التسليم، عمرنا ما هنقول من مين.')}</p>
+						<p class="hint">${icon('gift')}${L('Their details — we call them only to arrange the drop-off, never to say who it’s from.', 'بياناتهم — هنكلمهم بس عشان ميعاد التسليم، عمرنا ما هنقول من مين.')}</p>
 						<div class="two">
 							<label class="field"><span>${L('Their name', 'اسمه')} *</span><input data-d="name" autocomplete="off" value="${esc(d.name)}"></label>
 							<label class="field"><span>${L('Their phone', 'تليفونه')} *</span><input data-d="phone" type="tel" inputmode="tel" autocomplete="off" value="${esc(d.phone)}" placeholder="01xxxxxxxxx"></label>
@@ -92,9 +93,9 @@ export default {
 						<label class="field"><span><span id="addr-who">${d.mode === 'self' ? L('Your address', 'عنوانك') : L('Their address', 'عنوانه')}</span> *</span><textarea data-d="address" rows="2" placeholder="${L('Street, building, floor, apartment, landmark', 'الشارع، العمارة، الدور، الشقة، علامة مميزة')}">${esc(d.address)}</textarea></label>
 						<fieldset class="field"><legend>${L('Time', 'الوقت')}</legend><div class="chips" data-d-chip="window">${[['morning', L('Morning', 'الصبح')], ['day', L('Afternoon', 'الضهر')], ['evening', L('Evening', 'بالليل')]].map(([v, n]) => chip(`data-v="${v}"`, n, d.window === v)).join('')}</div></fieldset>
 					</div>
-					<div id="dl-pickup" class="dl"${d.mode === 'pickup' ? '' : ' hidden'}><p class="hint">🏪 ${L('Ready 24 hours after you order, wrapped with the card on top. We’ll text you the pickup point.', 'جاهزة بعد ٢٤ ساعة من الطلب، متغلفة والكارت فوقيها. هنبعتلك مكان الاستلام في رسالة.')}</p></div>`)}
+					<div id="dl-pickup" class="dl"${d.mode === 'pickup' ? '' : ' hidden'}><p class="hint">${icon('store')}${L('Ready 24 hours after you order, wrapped with the card on top. We’ll text you the pickup point.', 'جاهزة بعد ٢٤ ساعة من الطلب، متغلفة والكارت فوقيها. هنبعتلك مكان الاستلام في رسالة.')}</p></div>`)}
 
-				${step(5, L('Little extras', 'حاجات زيادة'), `<div class="addons">${ADDONS.map((a) => `<label class="addon"><input type="checkbox" value="${a.id}"${s.addons.includes(a.id) ? ' checked' : ''}><span class="addon__e">${a.emoji}</span><b>${t(a.name)}</b><small>+${money(a.price)}</small></label>`).join('')}</div>`)}
+				${step(5, L('Little extras', 'حاجات زيادة'), `<div class="addons">${ADDONS.map((a) => `<label class="addon"><input type="checkbox" value="${a.id}"${s.addons.includes(a.id) ? ' checked' : ''}><span class="addon__e">${icon(a.icon, "", true)}</span><b>${t(a.name)}</b><small>+${money(a.price)}</small></label>`).join('')}</div>`)}
 			</div>
 		</div>
 		${also.length ? `<section class="block"><div class="wrap"><header class="bhead"><p class="eyebrow">${L('Also for this moment', 'برضه للمناسبة دي')}</p></header><div class="grid">${also.map((x) => productCard(x)).join('')}</div></div></section>` : ''}`;
@@ -108,13 +109,13 @@ export default {
 			$('#pv-card', main).innerHTML = giftCard(s.card, 'gcard--pv');
 			$('#pv-box', main).innerHTML = giftBox(s.wrap);
 			const lines = [
-				...p.opts.map((o) => [t(o.name), s.opts[o.id]]),
-				...p.text.filter((x) => s.text[x.id]).map((x) => [t(x.name), `“${s.text[x.id]}”`]),
+				...p.opts.map((o) => [t(o.name), esc(s.opts[o.id])]),
+				...p.text.filter((x) => s.text[x.id]).map((x) => [t(x.name), `“${esc(s.text[x.id])}”`]),
 				[L('Wrap', 'التغليف'), t(WRAPS.find((w) => w.id === s.wrap).name)],
-				[L('Delivery', 'التوصيل'), `${t(DELIVERY.find((x) => x.id === d.mode).name)}${s.card.anon && d.mode === 'surprise' ? ' · 🕵️' : ''}`],
+				[L('Delivery', 'التوصيل'), `${t(DELIVERY.find((x) => x.id === d.mode).name)}${s.card.anon && d.mode === 'surprise' ? ` · ${icon('mask')}` : ''}`],
 				...s.addons.map((a) => ['+', t(ADDONS.find((x) => x.id === a).name)])
 			];
-			$('#pv-sum', main).innerHTML = lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+			$('#pv-sum', main).innerHTML = lines.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('');
 			$('#pv-total', main).textContent = money(linePrice(s) + deliveryFee(s));
 			$('#qty', main).textContent = s.qty;
 			$('#left', main).textContent = `${240 - s.card.msg.length}`;
@@ -172,8 +173,8 @@ export default {
 				return;
 			}
 			err.hidden = true;
-			if (q.edit) { cart.update(q.edit, s); toast(L('Saved ✓', 'اتحفظ ✓')); location.hash = '#/cart'; }
-			else { cart.add(s); toast(L('In your cart 🛍️', 'في السلة 🛍️')); location.hash = '#/cart'; }
+			if (q.edit) { cart.update(q.edit, s); toast(L('Saved', 'اتحفظ')); location.hash = '#/cart'; }
+			else { cart.add(s); toast(L('In your cart', 'في السلة')); location.hash = '#/cart'; }
 		};
 
 		paint();

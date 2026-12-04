@@ -4,10 +4,11 @@ import { L, t, esc, $, money, orders, openLink } from '../core.js';
 import { byId } from '../data.js';
 import { tile, toast } from '../ui.js';
 import { lineSummary } from './cart.js';
+import { icon } from '../icons.js';
 
 export const STAGES = () => [
-	['🧾', L('Order placed', 'الطلب وصل')], ['✂️', L('Being made', 'بيتعمل')], ['🎀', L('Wrapped', 'اتغلف')],
-	['🛵', L('On its way', 'في الطريق')], ['🎉', L('Delivered', 'وصل')]
+	['receipt', L('Order placed', 'الطلب وصل')], ['scissors', L('Being made', 'بيتعمل')], ['bow', L('Wrapped', 'اتغلف')],
+	['truck', L('On its way', 'في الطريق')], ['party', L('Delivered', 'وصل')]
 ];
 /* a demo store has no courier: the order walks one stage every couple of minutes */
 export const stageOf = (o) => Math.min(4, Math.floor((Date.now() - o.at) / 120000));
@@ -16,7 +17,7 @@ export const cardFor = (l) => ({ ...l.card, from: l.card.anon ? '' : l.card.from
 
 export const track = (o) => {
 	const n = stageOf(o);
-	return `<ol class="track" aria-label="${L('Order progress', 'حالة الطلب')}">${STAGES().map(([e, s], i) => `<li class="${i < n ? 'is-done' : i === n ? 'is-now' : ''}"${i === n ? ' aria-current="step"' : ''}><span>${e}</span><small>${s}</small></li>`).join('')}</ol>`;
+	return `<ol class="track" aria-label="${L('Order progress', 'حالة الطلب')}">${STAGES().map(([e, s], i) => `<li class="${i < n ? 'is-done' : i === n ? 'is-now' : ''}"${i === n ? ' aria-current="step"' : ''}><span>${icon(e)}</span><small>${s}</small></li>`).join('')}</ol>`;
 };
 
 export default {
@@ -34,13 +35,13 @@ export default {
 			${track(o)}
 			<ul class="lines lines--done">${o.lines.map((l) => {
 				const p = byId(l.product);
-				return `<li class="line">${tile(p)}<div class="line__body"><h3>${esc(t(p.name))}</h3><p class="line__meta">${lineSummary(l).map((x) => `<i>${esc(x)}</i>`).join('')}</p></div></li>`;
+				return `<li class="line">${tile(p)}<div class="line__body"><h3>${esc(t(p.name))}</h3><p class="line__meta">${lineSummary(l).map((x) => `<i>${x}</i>`).join('')}</p></div></li>`;
 			}).join('')}</ul>
 			${surprises.length ? `<section class="reveal">
-				<h2>💌 ${L('What they’ll open', 'اللي هيفتحه')}</h2>
+				<h2>${icon('letter', 'ic--h')}${L('What they’ll open', 'اللي هيفتحه')}</h2>
 				<p>${L('The courier hands over the gift with a printed card and a QR code to this page — an envelope that opens to your message.', 'المندوب بيسلم الهدية مع كارت مطبوع وكود QR للصفحة دي — ظرف بيتفتح على رسالتك.')}${surprises.some((l) => l.card.anon) ? ` ${L('Anonymous ones stay anonymous.', 'واللي من غير اسم هتفضل من غير اسم.')}` : ''}</p>
-				${surprises.map((l, i) => `<div class="reveal__row"><span>${byId(l.product).emoji} ${L('For', 'لـ')} ${esc(l.delivery.name)}${l.card.anon ? ' · 🕵️' : ''}</span>
-					<a class="btn btn--sm btn--ghost" href="${openLink(cardFor(l))}" target="_blank" rel="noopener">${L('Preview', 'شوف')} ↗</a>
+				${surprises.map((l, i) => `<div class="reveal__row"><span>${icon(byId(l.product).icon)}${L('For', 'لـ')} ${esc(l.delivery.name)}${l.card.anon ? ` · ${icon('mask')}` : ''}</span>
+					<a class="btn btn--sm btn--ghost" href="${openLink(cardFor(l))}" target="_blank" rel="noopener">${icon('eye')}${L('Preview', 'شوف')}</a>
 					<button class="btn btn--sm btn--main" type="button" data-copy="${i}">${L('Copy link', 'انسخ اللينك')}</button></div>`).join('')}
 			</section>` : ''}
 			<div class="btns"><a class="btn btn--ghost" href="#/orders">${L('My orders', 'طلباتي')}</a><a class="btn btn--ghost" href="#/finder">${L('Send another', 'ابعت هدية تانية')}</a></div>
@@ -53,7 +54,7 @@ export default {
 		main.addEventListener('click', async (e) => {
 			const b = e.target.closest('[data-copy]');
 			if (!b) return;
-			try { await navigator.clipboard.writeText(openLink(cardFor(surprises[+b.dataset.copy]))); toast(L('Link copied ✓', 'اتنسخ ✓')); }
+			try { await navigator.clipboard.writeText(openLink(cardFor(surprises[+b.dataset.copy]))); toast(L('Link copied', 'اتنسخ')); }
 			catch { toast(L('Couldn’t copy — use Preview and copy the address', 'مقدرناش ننسخ — افتح «شوف» وانسخ العنوان')); }
 		});
 	}

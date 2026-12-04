@@ -3,18 +3,19 @@
 import { L, t, esc, $, money, cart, orders, linePrice, deliveryFee } from '../core.js';
 import { byId, WRAPS, DELIVERY, ADDONS, CITIES } from '../data.js';
 import { tile, giftCard, toast } from '../ui.js';
+import { icon } from '../icons.js';
 
 export const lineSummary = (l) => {
 	const p = byId(l.product), d = l.delivery;
 	const city = t(CITIES.find((c) => c.id === d.city)?.name);
-	const where = d.mode === 'surprise' ? `${L('To', 'إلى')} ${d.name} · ${city}` : d.mode === 'self' ? `${L('To you', 'ليك')} · ${city}` : L('Pickup', 'استلام');
+	const where = d.mode === 'surprise' ? `${L('To', 'إلى')} ${esc(d.name)} · ${city}` : d.mode === 'self' ? `${L('To you', 'ليك')} · ${city}` : L('Pickup', 'استلام');
 	return [
-		...p.opts.map((o) => l.opts[o.id]),
-		...p.text.filter((x) => l.text[x.id]).map((x) => `“${l.text[x.id]}”`),
+		...p.opts.map((o) => esc(l.opts[o.id])),
+		...p.text.filter((x) => l.text[x.id]).map((x) => `“${esc(l.text[x.id])}”`),
 		t(WRAPS.find((w) => w.id === l.wrap).name),
-		...(l.addons || []).map((a) => ADDONS.find((x) => x.id === a).emoji + ' ' + t(ADDONS.find((x) => x.id === a).name)),
-		`${DELIVERY.find((x) => x.id === d.mode).emoji} ${where}${d.mode !== 'pickup' && d.date ? ` · ${d.date}` : ''}`,
-		...(l.card.anon && d.mode === 'surprise' ? [`🕵️ ${L('Anonymous', 'من غير اسم')}`] : [])
+		...(l.addons || []).map((a) => icon(ADDONS.find((x) => x.id === a).icon) + t(ADDONS.find((x) => x.id === a).name)),
+		`${icon(DELIVERY.find((x) => x.id === d.mode).icon)}${where}${d.mode !== 'pickup' && d.date ? ` · ${esc(d.date)}` : ''}`,
+		...(l.card.anon && d.mode === 'surprise' ? [`${icon('mask')}${L('Anonymous', 'من غير اسم')}`] : [])
 	];
 };
 
@@ -37,9 +38,9 @@ export default {
 					<a href="#/p/${p.id}?edit=${l.key}" class="line__tile">${tile(p)}</a>
 					<div class="line__body">
 						<h3>${esc(t(p.name))} ${l.qty > 1 ? `<small>× ${l.qty}</small>` : ''}</h3>
-						<p class="line__meta">${lineSummary(l).map((x) => `<i>${esc(x)}</i>`).join('')}</p>
-						<details class="line__card"><summary>💌 ${L('The card', 'الكارت')}</summary>${giftCard(l.card)}</details>
-						<p class="line__acts"><a href="#/p/${p.id}?edit=${l.key}">✎ ${L('Edit', 'تعديل')}</a><button type="button" data-rm="${l.key}">✕ ${L('Remove', 'شيل')}</button></p>
+						<p class="line__meta">${lineSummary(l).map((x) => `<i>${x}</i>`).join('')}</p>
+						<details class="line__card"><summary>${icon('letter')}${L('The card', 'الكارت')}</summary>${giftCard(l.card)}</details>
+						<p class="line__acts"><a href="#/p/${p.id}?edit=${l.key}">${icon('pencil')}${L('Edit', 'تعديل')}</a><button type="button" data-rm="${l.key}">${icon('close')}${L('Remove', 'شيل')}</button></p>
 					</div>
 					<b class="line__price">${money(linePrice(l))}</b>
 				</li>`;
@@ -50,10 +51,10 @@ export default {
 				<label class="field"><span>${L('Your name', 'اسمك')} *</span><input name="name" autocomplete="name" required></label>
 				<label class="field"><span>${L('Your phone', 'تليفونك')} *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="01xxxxxxxxx"></label>
 				<label class="field"><span>${L('Email', 'الإيميل')} <small>${L('for the receipt, optional', 'للفاتورة، اختياري')}</small></span><input name="email" type="email" autocomplete="email"></label>
-				${needYou ? '' : `<p class="hint">🕵️ ${L('Your details stay with us. The people receiving the gifts never see them.', 'بياناتك عندنا بس. اللي هيستلموا الهدايا مش هيشوفوها.')}</p>`}
+				${needYou ? '' : `<p class="hint">${icon('lock')}${L('Your details stay with us. The people receiving the gifts never see them.', 'بياناتك عندنا بس. اللي هيستلموا الهدايا مش هيشوفوها.')}</p>`}
 				<fieldset class="field"><legend>${L('Pay', 'الدفع')}</legend>
-					${[['cod', '💵', L('Cash on delivery', 'كاش عند الاستلام')], ['card', '💳', L('Card on delivery', 'كارت عند الاستلام')], ['instapay', '⚡', L('InstaPay after we call you', 'إنستاباي بعد ما نكلمك')]]
-						.map(([v, e, n], i) => `<label class="radio"><input type="radio" name="pay" value="${v}"${i ? '' : ' checked'}><span>${e} ${n}</span></label>`).join('')}
+					${[['cod', 'cash', L('Cash on delivery', 'كاش عند الاستلام')], ['card', 'card', L('Card on delivery', 'كارت عند الاستلام')], ['instapay', 'bolt', L('InstaPay after we call you', 'إنستاباي بعد ما نكلمك')]]
+						.map(([v, e, n], i) => `<label class="radio"><input type="radio" name="pay" value="${v}"${i ? '' : ' checked'}><span>${icon(e)}${n}</span></label>`).join('')}
 				</fieldset>
 				<label class="field"><span>${L('Anything we should know?', 'عايز تقولنا حاجة؟')}</span><textarea name="note" rows="2" placeholder="${L('e.g. call me, not them, if the door’s closed', 'مثلاً: كلمني أنا مش هو لو محدش فتح')}"></textarea></label>
 				<dl class="totals">
@@ -62,7 +63,7 @@ export default {
 					<div class="totals__all"><dt>${L('Total', 'الإجمالي')}</dt><dd>${money(sub + fees)}</dd></div>
 				</dl>
 				<p class="err" id="err" role="alert" hidden></p>
-				<button class="btn btn--main btn--block" type="submit">🎁 ${L('Place order', 'اطلب')}</button>
+				<button class="btn btn--main btn--block" type="submit">${icon('gift')}${L('Place order', 'اطلب')}</button>
 			</form>
 		</div>`;
 	},

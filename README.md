@@ -6,7 +6,9 @@ travels — a surprise to the recipient (optionally anonymous), gift-wrapped to 
 
 Static files only (no build step), English and Arabic (RTL). The look is its own: warm paper, ink, a ribbon red and
 plum, Fraunces + Manrope (Readex Pro in Arabic), gift tags with punched holes, a scrolling ribbon band, wrapped boxes
-whose paper and ribbon follow what you pick, and a night-sky reveal for the recipient.
+whose paper and ribbon follow what you pick, and a night-sky reveal for the recipient. There are no emoji: every icon is drawn by hand in `icons.js` (ink lines with a slight wobble, motion strokes, an off-register colour spot).
+
+The layout borrows the shape of a gift store: a utility bar, then search · logo · saved/cart, a category row with icons, a strip of perks, shop-by-who and shop-by-moment, and collection pages with a breadcrumb, an expandable intro, a filter bar and cards with a heart and a “Customise now” button.
 
 The catalogue is 33 real, branded products (Fujifilm Instax, Kindle, Pandora, Stanley, JBL, BRIO, Godiva,
 Siwa dates, a Khan el-Khalili fanous…) with approximate Egyptian prices. Photos are from Wikimedia Commons and each
@@ -25,7 +27,8 @@ Then open http://localhost:5180. It also runs as-is on GitHub Pages.
 | Route | What's on it |
 | --- | --- |
 | `#/` | Hero that is the finder (one sentence + example chips) beside a photo collage, the ribbon band, the nine moments, a live finder demo, how it works, trending gifts, the three delivery ways, FAQ |
-| `#/shop?cat=kids&i=science&max=1000&sort=low` | All gifts, filtered by moment, interest and price; filters stay in the URL |
+| `#/shop?for=him&cat=birthday&i=tech&max=2000&sort=low` | A collection: for him / her / kids / parents, or a moment, narrowed by interest and price; filters stay in the URL |
+| `#/saved` | Gifts hearted on this device |
 | `#/finder?q=…` | The gift finder: a sentence and/or chips (who, age, interests, budget, occasion, vibe) → ranked suggestions with a match % and the reasons |
 | `#/p/<id>` | One gift in five steps: options & engraving, wrapping paper, the card (design, font, message, anonymous), delivery, extras — with a live preview and total. `?edit=<key>` edits a cart line |
 | `#/cart` | Cart and checkout (cash/card on delivery or InstaPay after a call — no card numbers on the site) |
@@ -39,7 +42,8 @@ Then open http://localhost:5180. It also runs as-is on GitHub Pages.
 | --- | --- |
 | `assets/js/data.js` | The catalogue: moments, interests, vibes, products (price, age range, interests, options, engravable text), add-ons, wraps, card designs, delivery ways, cities |
 | `assets/js/engine.js` | The suggestion engine: `parse(sentence)` reads who/age/interests/budget from English or Arabic; `suggest(query)` scores every product and returns the reasons |
-| `assets/js/core.js` | Language, money, the cart and orders (localStorage), the recipient link |
+| `assets/js/core.js` | Language, money, the cart, saved gifts and orders (localStorage), the recipient link |
+| `assets/js/icons.js` | The drawn icon set — `icon(name, cls, spot)` returns an inline SVG |
 | `assets/js/ui.js` | The gift card, wrapped box, photo tile (with emoji fallback), price tag and product card |
 | `assets/js/app.js` | Header, footer, router |
 | `assets/js/pages/*.js` | One file per page |

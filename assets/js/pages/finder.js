@@ -4,6 +4,7 @@ import { L, t, esc, $, $$, money } from '../core.js';
 import { INTERESTS, VIBES, CATEGORIES } from '../data.js';
 import { WHO, BUDGETS, parse, suggest } from '../engine.js';
 import { tile, chip, spark } from '../ui.js';
+import { icon } from '../icons.js';
 
 const ages = () => [[1, L('Baby', 'بيبي')], [5, '3–6'], [9, '7–12'], [15, L('Teen', 'مراهق')], [30, L('Adult', 'كبير')], [65, '60+']];
 
@@ -23,15 +24,15 @@ export default {
 			</div>
 			<div class="finder__grid">
 				<form class="finder__form" id="form" onsubmit="return false">
-					<fieldset><legend>${L('Who’s it for?', 'لمين؟')}</legend><div class="chips" data-k="who">${WHO.map((w) => chip(`data-v="${w.id}"`, `${w.emoji} ${t(w.name)}`)).join('')}</div></fieldset>
+					<fieldset><legend>${L('Who’s it for?', 'لمين؟')}</legend><div class="chips" data-k="who">${WHO.map((w) => chip(`data-v="${w.id}"`, `${icon(w.icon)}${t(w.name)}`)).join('')}</div></fieldset>
 					<fieldset><legend>${L('How old?', 'عنده كام سنة؟')}</legend>
 						<div class="chips" data-k="age">${ages().map(([v, n]) => chip(`data-v="${v}"`, n)).join('')}
 							<label class="age"><span class="sr">${L('Exact age', 'السن بالظبط')}</span><input id="age" type="number" min="0" max="110" inputmode="numeric" placeholder="${L('or type', 'أو اكتب')}"></label></div></fieldset>
-					<fieldset><legend>${L('What are they into?', 'بيحب إيه؟')} <small>${L('pick a few', 'اختار كذا حاجة')}</small></legend><div class="chips" data-k="interests" data-multi>${INTERESTS.map((x) => chip(`data-v="${x.id}"`, `${x.emoji} ${t(x.name)}`)).join('')}</div></fieldset>
+					<fieldset><legend>${L('What are they into?', 'بيحب إيه؟')} <small>${L('pick a few', 'اختار كذا حاجة')}</small></legend><div class="chips" data-k="interests" data-multi>${INTERESTS.map((x) => chip(`data-v="${x.id}"`, `${icon(x.icon)}${t(x.name)}`)).join('')}</div></fieldset>
 					<fieldset><legend>${L('Budget (EGP)', 'الميزانية (جنيه)')}</legend><div class="chips" data-k="budget">${BUDGETS.map((b) => chip(`data-v="${b.id}"`, t(b.name))).join('')}</div></fieldset>
-					<fieldset><legend>${L('The occasion', 'المناسبة')}</legend><div class="chips" data-k="cat">${CATEGORIES.map((c) => chip(`data-v="${c.id}"`, `${c.emoji} ${t(c.name)}`)).join('')}</div></fieldset>
-					<fieldset><legend>${L('The feeling', 'الإحساس')}</legend><div class="chips" data-k="vibe">${VIBES.map((v) => chip(`data-v="${v.id}"`, `${v.emoji} ${t(v.name)}`)).join('')}</div></fieldset>
-					<button type="button" class="btn btn--ghost btn--sm" id="reset">↺ ${L('Start over', 'من الأول')}</button>
+					<fieldset><legend>${L('The occasion', 'المناسبة')}</legend><div class="chips" data-k="cat">${CATEGORIES.map((c) => chip(`data-v="${c.id}"`, `${icon(c.icon)}${t(c.name)}`)).join('')}</div></fieldset>
+					<fieldset><legend>${L('The feeling', 'الإحساس')}</legend><div class="chips" data-k="vibe">${VIBES.map((v) => chip(`data-v="${v.id}"`, `${icon(v.icon)}${t(v.name)}`)).join('')}</div></fieldset>
+					<button type="button" class="btn btn--ghost btn--sm" id="reset">${icon('close')}${L('Start over', 'من الأول')}</button>
 				</form>
 				<div class="finder__out">
 					<h2 id="out-h"></h2>
@@ -71,7 +72,7 @@ export default {
 					${any ? `<span class="sg__match" style="--m:${match}%"><i></i>${match}% ${L('match', 'مناسبة')}</span>` : ''}
 					<h3><a href="#/p/${p.id}"><small>${esc(p.brand)}</small>${esc(t(p.name))}</a></h3>
 					<p class="sg__desc">${esc(t(p.desc))}</p>
-					${any && why.length ? `<ul class="sg__why">${why.slice(0, 4).map((w) => `<li>✓ ${esc(w)}</li>`).join('')}</ul>` : ''}
+					${any && why.length ? `<ul class="sg__why">${why.slice(0, 4).map((w) => `<li>${icon('check')}${esc(w)}</li>`).join('')}</ul>` : ''}
 					<p class="sg__row"><b>${money(p.price)}</b><a class="btn btn--sm btn--main" href="#/p/${p.id}">${L('Make it theirs', 'خصصها')} →</a></p>
 				</div>
 			</li>`).join('');
@@ -86,12 +87,12 @@ export default {
 			st.interests = [...new Set([...st.interests, ...r.interests])];
 			if (r.secret && !st.vibe) st.vibe = 'sentimental';
 			const got = [
-				r.who && WHO.find((w) => w.id === r.who).emoji + ' ' + t(WHO.find((w) => w.id === r.who).name),
+				r.who && icon(WHO.find((w) => w.id === r.who).icon) + t(WHO.find((w) => w.id === r.who).name),
 				r.age != null && L(`age ${r.age}`, `سن ${r.age}`),
-				...r.interests.map((i) => { const x = INTERESTS.find((y) => y.id === i); return `${x.emoji} ${t(x.name)}`; }),
+				...r.interests.map((i) => { const x = INTERESTS.find((y) => y.id === i); return `${icon(x.icon)}${t(x.name)}`; }),
 				r.budget && (r.budget[1] >= 99999 ? L('fancy', 'فخم') : `≤ ${money(r.budget[1])}`)
 			].filter(Boolean);
-			$('#read', main).innerHTML = got.length ? `${L('Heard:', 'فهمنا:')} ${got.map((g) => `<i>${esc(g)}</i>`).join('')}` : L('Tell us a little more — their age or what they love.', 'قولنا شوية كمان — سنه أو بيحب إيه.');
+			$('#read', main).innerHTML = got.length ? `${L('Heard:', 'فهمنا:')} ${got.map((g) => `<i>${g}</i>`).join('')}` : L('Tell us a little more — their age or what they love.', 'قولنا شوية كمان — سنه أو بيحب إيه.');
 			mark();
 			run();
 		};

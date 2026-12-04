@@ -3,6 +3,7 @@
    The card travels inside the link itself, so nothing is stored anywhere. */
 import { L, $, readOpenLink, REDUCE } from '../core.js';
 import { giftCard, giftBox, spark } from '../ui.js';
+import { icon } from '../icons.js';
 
 export default {
 	title: () => L('Something for you', 'حاجة عشانك'),
@@ -17,8 +18,8 @@ export default {
 				${giftCard(c)}
 				<button type="button" class="opener__tap" id="tap" aria-label="${L('Open the gift', 'افتح الهدية')}">${giftBox(c.wrap || 'ribbon')}</button>
 			</div>
-			<button class="btn btn--main" type="button" id="open">🎁 ${L('Open it', 'افتحها')}</button>
-			<p class="opener__after" id="after" hidden>${c.from ? L('Say thank you — they’d love that.', 'قوله شكراً — هيفرح.') : L('They wanted to stay a mystery ✦', 'حب يفضل سر ✦')}
+			<button class="btn btn--main" type="button" id="open">${icon('gift')}${L('Open it', 'افتحها')}</button>
+			<p class="opener__after" id="after" hidden>${c.from ? L('Say thank you — they’d love that.', 'قوله شكراً — هيفرح.') : L('They wanted to stay a mystery', 'حب يفضل سر') + icon('sparkle')}
 				<a class="btn btn--ghost btn--sm" href="#/finder" style="color:#fff">${L('Send a surprise back', 'ابعت مفاجأة إنت كمان')} →</a></p>
 		</section>`;
 	},

@@ -30,6 +30,13 @@ export const cart = {
 };
 
 /* what one cart line costs: the product, its option deltas and the wrap, times the quantity; add-ons ride once */
+/* favourites: product ids saved with the heart on a card */
+export const favs = {
+	all: () => read('e3.favs', []),
+	has: (id) => favs.all().includes(id),
+	toggle(id) { const a = favs.all(); const on = !a.includes(id); write('e3.favs', on ? [...a, id] : a.filter((x) => x !== id)); dispatchEvent(new Event('cart')); return on; }
+};
+
 export function linePrice(l) {
 	const p = byId(l.product);
 	if (!p) return 0;

@@ -6,13 +6,13 @@ import { t, L, money } from './core.js';
 
 /* who they are → the categories that usually fit */
 export const WHO = [
-	{ id: 'partner', emoji: '💞', name: { en: 'My partner', ar: 'شريكي' }, cats: ['couples'] },
-	{ id: 'child', emoji: '🧒', name: { en: 'A child', ar: 'طفل' }, cats: ['kids', 'birthday'] },
-	{ id: 'baby', emoji: '👶', name: { en: 'A new baby', ar: 'مولود' }, cats: ['baby'] },
-	{ id: 'parent', emoji: '👵', name: { en: 'A parent / elder', ar: 'أب أو أم' }, cats: ['family', 'thanks', 'wellness', 'eid'] },
-	{ id: 'host', emoji: '🏡', name: { en: 'A family I’m visiting', ar: 'عيلة رايح أزورها' }, cats: ['family', 'thanks', 'eid'] },
-	{ id: 'friend', emoji: '🤝', name: { en: 'A friend', ar: 'صاحب' }, cats: ['friends', 'birthday'] },
-	{ id: 'colleague', emoji: '💼', name: { en: 'A colleague', ar: 'زميل شغل' }, cats: ['thanks', 'friends', 'wellness'] }
+	{ id: 'partner', icon: 'hearts', name: { en: 'My partner', ar: 'شريكي' }, cats: ['couples'] },
+	{ id: 'child', icon: 'kite', name: { en: 'A child', ar: 'طفل' }, cats: ['kids', 'birthday'] },
+	{ id: 'baby', icon: 'bottle', name: { en: 'A new baby', ar: 'مولود' }, cats: ['baby'] },
+	{ id: 'parent', icon: 'glasses', name: { en: 'A parent / elder', ar: 'أب أو أم' }, cats: ['family', 'thanks', 'wellness', 'eid'] },
+	{ id: 'host', icon: 'house', name: { en: 'A family I’m visiting', ar: 'عيلة رايح أزورها' }, cats: ['family', 'thanks', 'eid'] },
+	{ id: 'friend', icon: 'cheers', name: { en: 'A friend', ar: 'صاحب' }, cats: ['friends', 'birthday'] },
+	{ id: 'colleague', icon: 'briefcase', name: { en: 'A colleague', ar: 'زميل شغل' }, cats: ['thanks', 'friends', 'wellness'] }
 ];
 
 export const BUDGETS = [
