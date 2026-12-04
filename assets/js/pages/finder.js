@@ -17,7 +17,7 @@ export default {
 			</header>
 			<div class="finder__ask">
 				${spark('s1')}
-				<label for="sentence">✦ ${L('In one sentence', 'في جملة واحدة')}</label>
+				<label for="sentence">${L('In one sentence', 'في جملة واحدة')}</label>
 				<textarea id="sentence" rows="2" placeholder="${esc(L('e.g. My mom, 60, loves her garden and Arabic coffee', 'مثلاً: ماما عندها ٦٠ سنة وبتحب الزرع والقهوة العربي'))}">${esc(q.q || '')}</textarea>
 				<p class="finder__read" id="read" aria-live="polite"></p>
 			</div>
@@ -69,10 +69,10 @@ export default {
 				<a href="#/p/${p.id}" class="sg__tile">${tile(p)}</a>
 				<div class="sg__body">
 					${any ? `<span class="sg__match" style="--m:${match}%"><i></i>${match}% ${L('match', 'مناسبة')}</span>` : ''}
-					<h3><a href="#/p/${p.id}">${esc(t(p.name))}</a></h3>
+					<h3><a href="#/p/${p.id}"><small>${esc(p.brand)}</small>${esc(t(p.name))}</a></h3>
 					<p class="sg__desc">${esc(t(p.desc))}</p>
 					${any && why.length ? `<ul class="sg__why">${why.slice(0, 4).map((w) => `<li>✓ ${esc(w)}</li>`).join('')}</ul>` : ''}
-					<p class="sg__row"><b>${money(p.price)}</b><a class="btn btn--sm btn--lime" href="#/p/${p.id}">${L('Customise & send', 'خصصها وابعتها')} →</a></p>
+					<p class="sg__row"><b>${money(p.price)}</b><a class="btn btn--sm btn--main" href="#/p/${p.id}">${L('Make it theirs', 'خصصها')} →</a></p>
 				</div>
 			</li>`).join('');
 		};

@@ -1,43 +1,46 @@
-/* What the recipient opens (the QR on their card): a sealed envelope on a dark table. Tap the seal and the card
-   rises out — signed by the sender, or by "a secret admirer". The card travels inside the link itself. */
-import { L, t, $, readOpenLink, REDUCE } from '../core.js';
-import { byId } from '../data.js';
-import { giftCard, envelope, giftBox, spark } from '../ui.js';
+/* What the recipient opens (the QR on their card): a wrapped box under the night sky. Tap it and the lid lifts off,
+   confetti bursts, and the card rises out — signed by the sender, or by "your secret admirer".
+   The card travels inside the link itself, so nothing is stored anywhere. */
+import { L, $, readOpenLink, REDUCE } from '../core.js';
+import { giftCard, giftBox, spark } from '../ui.js';
 
 export default {
 	title: () => L('Something for you', 'حاجة عشانك'),
 	render([b]) {
 		const c = readOpenLink(b || '');
-		if (!c) return `<section class="wrap phead"><h1>${L('This card got lost in the mail.', 'الكارت ده تاه في البوسطة.')}</h1><a class="btn btn--lime" href="#/">e3mlly</a></section>`;
-		const p = byId(c.p);
-		return `<section class="opener">
+		if (!c) return `<section class="wrap phead"><h1>${L('This card got lost on the way.', 'الكارت ده تاه في السكة.')}</h1><a class="btn btn--main" href="#/">e3mlly</a></section>`;
+		return `<section class="opener" id="opener">
 			${spark('s1')}${spark('s2')}${spark('s3')}
 			<p class="eyebrow">${c.to ? L(`For ${c.to}`, `لـ${c.to}`) : L('For you', 'ليك')}</p>
 			<h1>${c.from ? L(`${c.from} sent you something.`, `${c.from} بعتلك حاجة.`) : L('Someone is thinking of you.', 'فيه حد بيفكر فيك.')}</h1>
 			<div class="opener__stage">
-				${p ? `<div class="opener__box">${giftBox(c.wrap, p.emoji)}</div>` : ''}
-				${envelope(giftCard(c), 'open-env')}
+				${giftCard(c)}
+				<button type="button" class="opener__tap" id="tap" aria-label="${L('Open the gift', 'افتح الهدية')}">${giftBox(c.wrap || 'ribbon')}</button>
 			</div>
-			<button class="btn btn--lime" type="button" id="open">💌 ${L('Open the card', 'افتح الكارت')}</button>
-			<p class="opener__after" id="after" hidden>${c.from ? '' : L('They wanted to stay a mystery ✦', 'حب يفضل سر ✦')}
-				<a class="btn btn--ghost btn--sm" href="#/finder">${L('Send a surprise back', 'ابعت مفاجأة إنت كمان')} →</a></p>
+			<button class="btn btn--main" type="button" id="open">🎁 ${L('Open it', 'افتحها')}</button>
+			<p class="opener__after" id="after" hidden>${c.from ? L('Say thank you — they’d love that.', 'قوله شكراً — هيفرح.') : L('They wanted to stay a mystery ✦', 'حب يفضل سر ✦')}
+				<a class="btn btn--ghost btn--sm" href="#/finder" style="color:#fff">${L('Send a surprise back', 'ابعت مفاجأة إنت كمان')} →</a></p>
 		</section>`;
 	},
 	after(main) {
-		const env = $('#open-env', main), btn = $('#open', main);
-		if (!env) return;
+		const box = $('#opener', main);
+		if (!box) return;
 		const open = () => {
-			env.classList.add('is-open');
-			btn.hidden = true;
+			if (box.classList.contains('is-open')) return;
+			box.classList.add('is-open');
+			$('#open', main).hidden = true;
 			$('#after', main).hidden = false;
-			if (!REDUCE) for (let i = 0; i < 24; i++) {
-				const s = document.createElement('i');
-				s.className = 'burst';
-				s.style.cssText = `--a:${i * 15}deg;--c:${['#a3ff6a', '#a85ff7', '#ff7aa8', '#fdc830'][i % 4]}`;
-				env.append(s);
+			if (!REDUCE) {
+				const stage = $('.opener__stage', main);
+				for (let i = 0; i < 28; i++) {
+					const s = document.createElement('i');
+					s.className = 'burst';
+					s.style.cssText = `--a:${i * (360 / 28)}deg;--c:${['#e8452c', '#ffd66b', '#ffffff', '#b98cf0'][i % 4]}`;
+					stage.append(s);
+				}
 			}
 		};
-		btn.onclick = open;
-		env.querySelector('.env__seal').onclick = open;
+		$('#open', main).onclick = open;
+		$('#tap', main).onclick = open;
 	}
 };

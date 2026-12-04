@@ -23,7 +23,7 @@ export default {
 	title: () => L('Thank you', 'شكراً'),
 	render([id]) {
 		const o = orders.get(id);
-		if (!o) return `<section class="wrap phead"><h1>${L('We couldn’t find that order on this device.', 'مش لاقيين الطلب ده على الجهاز ده.')}</h1><a class="btn btn--lime" href="#/orders">${L('My orders', 'طلباتي')}</a></section>`;
+		if (!o) return `<section class="wrap phead"><h1>${L('We couldn’t find that order on this device.', 'مش لاقيين الطلب ده على الجهاز ده.')}</h1><a class="btn btn--main" href="#/orders">${L('My orders', 'طلباتي')}</a></section>`;
 		const surprises = o.lines.filter((l) => l.delivery.mode === 'surprise');
 		return `<section class="wrap done">
 			<div class="confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--x:${Math.random() * 100}%;--d:${(Math.random() * 1.2).toFixed(2)}s;--c:${['#a3ff6a', '#a85ff7', '#ff7aa8', '#fdc830', '#8fd1ef'][i % 5]};--r:${Math.round(Math.random() * 360)}deg"></i>`).join('')}</div>
@@ -41,9 +41,9 @@ export default {
 				<p>${L('The courier hands over the gift with a printed card and a QR code to this page — an envelope that opens to your message.', 'المندوب بيسلم الهدية مع كارت مطبوع وكود QR للصفحة دي — ظرف بيتفتح على رسالتك.')}${surprises.some((l) => l.card.anon) ? ` ${L('Anonymous ones stay anonymous.', 'واللي من غير اسم هتفضل من غير اسم.')}` : ''}</p>
 				${surprises.map((l, i) => `<div class="reveal__row"><span>${byId(l.product).emoji} ${L('For', 'لـ')} ${esc(l.delivery.name)}${l.card.anon ? ' · 🕵️' : ''}</span>
 					<a class="btn btn--sm btn--ghost" href="${openLink(cardFor(l))}" target="_blank" rel="noopener">${L('Preview', 'شوف')} ↗</a>
-					<button class="btn btn--sm btn--lime" type="button" data-copy="${i}">${L('Copy link', 'انسخ اللينك')}</button></div>`).join('')}
+					<button class="btn btn--sm btn--main" type="button" data-copy="${i}">${L('Copy link', 'انسخ اللينك')}</button></div>`).join('')}
 			</section>` : ''}
-			<div class="btns"><a class="btn btn--ghost" href="#/orders">${L('My orders', 'طلباتي')}</a><a class="btn btn--ghost" href="#/finder">✦ ${L('Send another', 'ابعت هدية تانية')}</a></div>
+			<div class="btns"><a class="btn btn--ghost" href="#/orders">${L('My orders', 'طلباتي')}</a><a class="btn btn--ghost" href="#/finder">${L('Send another', 'ابعت هدية تانية')}</a></div>
 		</section>`;
 	},
 	after(main, [id]) {

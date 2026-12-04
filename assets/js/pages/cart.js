@@ -25,7 +25,7 @@ export default {
 		if (!lines.length) return `<section class="wrap phead empty-cart">
 			<p class="eyebrow">${L('Your cart', 'السلة')}</p><h1>${L('Nothing wrapped yet.', 'لسه مفيش حاجة.')}</h1>
 			<p class="lede">${L('Let’s find something they’ll love.', 'يلا نلاقي حاجة هيحبها.')}</p>
-			<div class="btns"><a class="btn btn--lime" href="#/finder">✦ ${L('Gift finder', 'دوّرلي على هدية')}</a><a class="btn btn--ghost" href="#/shop">${L('Browse the shop', 'المتجر')}</a></div></section>`;
+			<div class="btns"><a class="btn btn--main" href="#/finder">${L('Gift finder', 'دوّرلي على هدية')}</a><a class="btn btn--ghost" href="#/shop">${L('Browse the shop', 'المتجر')}</a></div></section>`;
 		const sub = lines.reduce((s, l) => s + linePrice(l), 0);
 		const fees = lines.reduce((s, l) => s + deliveryFee(l), 0);
 		const needYou = lines.some((l) => l.delivery.mode !== 'surprise');
@@ -62,7 +62,7 @@ export default {
 					<div class="totals__all"><dt>${L('Total', 'الإجمالي')}</dt><dd>${money(sub + fees)}</dd></div>
 				</dl>
 				<p class="err" id="err" role="alert" hidden></p>
-				<button class="btn btn--lime btn--block" type="submit">🎁 ${L('Place order', 'اطلب')}</button>
+				<button class="btn btn--main btn--block" type="submit">🎁 ${L('Place order', 'اطلب')}</button>
 			</form>
 		</div>`;
 	},

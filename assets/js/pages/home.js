@@ -1,107 +1,93 @@
-/* Home: the hero with an envelope reading out sample cards, who-it's-for notes on a board, the one-sentence finder,
-   how it works, trending gifts, the three ways a gift travels, and questions. */
-import { L, t, esc, $, REDUCE } from '../core.js';
-import { CATEGORIES, PRODUCTS, DELIVERY, SAMPLE_NOTES, byId } from '../data.js';
-import { giftCard, envelope, productCard, sec, head, spark } from '../ui.js';
-
-let stop = null;
-const rnd = (a, b) => (a + Math.random() * (b - a)).toFixed(1);
+/* Home: the hero is the gift finder itself (one sentence → suggestions), beside a collage of real gifts with the kind
+   of match it makes. Then the ribbon, the moments, a worked example of the finder, how it works, trending gifts,
+   the three ways a gift travels, and questions. */
+import { L, t, esc, $ } from '../core.js';
+import { CATEGORIES, PRODUCTS, DELIVERY, INTERESTS, byId } from '../data.js';
+import { productCard, tile, tag, sec, head, spark } from '../ui.js';
+import { parse, suggest } from '../engine.js';
 
 export default {
 	render() {
-		const marquee = [L('Gifts that say it for you', 'هدايا بتقول اللي جواك'), L('Stay anonymous if you like', 'وممكن تفضل سر'), L('A card in your own words', 'كارت بكلامك انت'), L('Wrapped by hand', 'متغلفة باليد')];
-		const trending = ['starmap', 'robot', 'sweets', 'instant', 'storybook', 'openwhen', 'coffeeset', 'dino'].map(byId);
+		const ribbon = [L('Gifts that say what you mean', 'هدايا بتقول اللي جواك'), L('Stay anonymous if you like', 'وممكن تفضل سر'), L('A card in your words', 'كارت بكلامك'), L('Engraved, wrapped, delivered', 'محفورة ومتغلفة وواصلة')];
+		const trending = ['instax', 'pandora', 'kindle', 'stanley', 'ferrero', 'switchlite', 'fanous', 'airtag'].map(byId).filter(Boolean);
+		const eg = L('My sister turns 25, she loves photography and travel, around 6000 pounds', 'أختي هتكمل ٢٥ سنة، بتحب التصوير والسفر، حوالي ٦٠٠٠ جنيه');
+		const demo = suggest(parse(eg), 3);
+		const heard = parse(eg);
 		return `
 		<section class="hero wrap">
-			<div class="hero__text">
-				<p class="eyebrow">${L('Gifts · Ideas · Surprises', 'هدايا · أفكار · مفاجآت')}</p>
-				<h1>${L('A little gift.', 'هدية صغيرة.')}<br><em>${L('Big feelings.', 'ومعنى كبير.')}</em></h1>
-				<p class="lede">${L('Tell us who it’s for and what they love — we’ll suggest the gift, you write the card, and we deliver it as a surprise. Your name on it, or not.', 'قولنا الهدية لمين وبيحب إيه — نقترح عليك الهدية، وانت تكتب الكارت، واحنا نوصلها مفاجأة. باسمك أو من غير اسم.')}</p>
-				<ul class="tags" aria-label="${L('Features', 'المميزات')}">
-					<li>${L('Gift finder', 'اقتراح هدايا')}</li><li>${L('Anonymous delivery', 'توصيل سري')}</li><li>${L('Custom cards', 'كروت بكلامك')}</li><li>${L('Engraving', 'حفر وتطريز')}</li>
-				</ul>
-				<div class="btns">
-					<a class="btn btn--lime" href="#/finder">✦ ${L('Find a gift for someone', 'دوّرلي على هدية')}</a>
-					<a class="btn btn--ghost" href="#/shop">${L('Browse all gifts', 'كل الهدايا')} →</a>
-				</div>
+			<div>
+				<p class="eyebrow">${L('Gift finder · Gift shop', 'مقترح هدايا · محل هدايا')}</p>
+				<h1>${L('Gifts that say <em>what you mean.</em>', 'هدايا بتقول <em>اللي جواك.</em>')}</h1>
+				<p class="lede">${L('Tell us about them in one sentence. We’ll pick from real gifts, engrave them, wrap them, and deliver — with your name on the card, or as a secret.', 'احكيلنا عنه في جملة. هنختار من هدايا حقيقية، ونحفرها ونغلفها ونوصلها — باسمك على الكارت، أو سر.')}</p>
+				<form class="ask" id="ask">
+					<label class="sr" for="ask-q">${L('Who is the gift for?', 'الهدية لمين؟')}</label>
+					<div class="ask__row">
+						<textarea id="ask-q" rows="2" placeholder="${esc(L('e.g. my dad, 60, loves coffee and the outdoors…', 'مثلاً: بابا، ٦٠ سنة، بيحب القهوة والخروجات…'))}"></textarea>
+						<button class="btn btn--main" type="submit">${L('Find gifts', 'دوّرلي')} →</button>
+					</div>
+					<div class="ask__eg">${[L('My wife, loves reading', 'مراتي بتحب القراية'), L('Visiting family for Eid', 'زيارة عيلة في العيد'), L('8-year-old who loves cars', 'ولد ٨ سنين بيحب العربيات'), L('A friend who’s sick', 'صاحبي عيان')].map((e) => `<button type="button" class="chip chip--sm">${e}</button>`).join('')}</div>
+				</form>
+				<p class="hero__note">${L('Or just', 'أو')} <a href="#/shop">${L('browse all', 'شوف كل الـ')} ${PRODUCTS.length} ${L('gifts', 'هدية')}</a></p>
 			</div>
-			<div class="hero__art">
+			<div class="collage" aria-hidden="true">
+				${tile(byId('instax'), 'c1')}${tile(byId('godiva'), 'c2')}${tile(byId('kindle'), 'c3')}
+				${tag(L('For Nour · 25 · loves photos', 'لنور · ٢٥ · بتحب التصوير'), 't1')}
+				${tag(L('Engraved: “N ♥ O”', 'محفور: «N ♥ O»'), 't2')}
 				${spark('s1')}${spark('s2')}${spark('s3')}
-				<span class="hero__label">${L('Hi, this is<br>for you', 'أهلاً، دي<br>عشانك')}</span>
-				${envelope('', 'hero-env')}
-				<button class="btn btn--sm btn--ghost" type="button" id="another">💌 ${L('Read another card', 'اقرا كارت تاني')}</button>
 			</div>
 		</section>
 
-		<div class="marquee" aria-hidden="true"><div>${Array(4).fill(marquee.map((m) => `<span>${m}</span><i>◆</i>`).join('')).join('')}</div></div>
+		<div class="ribbon" aria-hidden="true"><div>${Array(4).fill(ribbon.map((m) => `<span>${m}</span><i>✦</i>`).join('')).join('')}</div></div>
 
-		${sec('block--cream', `${head(L('Who’s it for?', 'الهدية لمين؟'), L('Pick a moment, we’ll fill the table.', 'اختار المناسبة، واحنا نملا الترابيزة.'))}
-			<div class="board">${CATEGORIES.map((c) => `<a class="cnote" href="#/shop?cat=${c.id}" style="--tilt:${rnd(-4, 4)}deg;--c:${c.color}">
-				<span class="cnote__emoji">${c.emoji}</span>
-				<b>${t(c.name)}</b>
-				<small>${t(c.line)}</small>
-				<i class="cnote__count">${PRODUCTS.filter((p) => p.cats.includes(c.id)).length} ${L('gifts', 'هدية')}</i>
+		${sec('', `${head(L('Shop by moment', 'تسوق حسب المناسبة'), L('Who’s it <em>for?</em>', 'الهدية <em>لمين؟</em>'))}
+			<div class="moments">${CATEGORIES.map((c) => `<a class="moment" href="#/shop?cat=${c.id}" style="--c:${c.color}">
+				${byId(c.cover) ? tile(byId(c.cover)) : ''}
+				<span class="moment__n">${PRODUCTS.filter((p) => p.cats.includes(c.id)).length} ${L('gifts', 'هدية')}</span>
+				<b>${c.emoji} ${t(c.name)}</b><small>${t(c.line)}</small>
 			</a>`).join('')}</div>`)}
 
-		${sec('block--finder', `<div class="ftease">
+		${sec('block--ink', `<div class="fband">
 			<div>
-				<p class="eyebrow">${L('The gift finder', 'مقترح الهدايا')}</p>
-				<h2>${L('Describe them in one sentence.', 'اوصفه في جملة واحدة.')}</h2>
-				<p class="lede">${L('Age, what they’re into, your budget — however it comes out. We’ll match it to the shelf.', 'السن، بيحب إيه، ميزانيتك — زي ما تيجي. واحنا نطابقها مع الرف.')}</p>
+				<p class="eyebrow">${L('How the finder thinks', 'المقترح بيفكر إزاي')}</p>
+				<h2>${L('You talk like a person. <em>It listens like one.</em>', 'اتكلم عادي. <em>وهو هيفهمك.</em>')}</h2>
+				<p class="lede">${L('It picks out who they are, their age, what they love and your budget — then scores every gift and tells you why each one made the list. Works in English and Arabic.', 'بيطلّع هو مين وسنه وبيحب إيه وميزانيتك — وبعدين يدي كل هدية نقط ويقولك ليه كل واحدة اتختارت. شغال عربي وإنجليزي.')}</p>
+				<div class="btns"><a class="btn btn--main" href="#/finder">${L('Try the gift finder', 'جرب المقترح')} →</a></div>
 			</div>
-			<form class="ftease__form" id="ask">
-				<label class="sr" for="ask-q">${L('Who is it for?', 'الهدية لمين؟')}</label>
-				<textarea id="ask-q" rows="3" placeholder="${esc(L('My 8 year old nephew who loves dinosaurs and space, under 1000 pounds…', 'ابن أختي عنده ٨ سنين وبيحب الديناصورات والفضاء، أقل من ١٠٠٠ جنيه…'))}"></textarea>
-				<div class="ftease__eg">${[L('My wife, loves coffee and reading', 'مراتي بتحب القهوة والقراية'), L('Visiting my in-laws this Friday', 'رايح أزور نسايبي الجمعة'), L('A friend who’s sick, 400 pounds', 'صاحبي عيان، ٤٠٠ جنيه'), L('New baby girl', 'بيبي بنت لسه مولودة')].map((e) => `<button type="button" class="chip">${e}</button>`).join('')}</div>
-				<button class="btn btn--lime" type="submit">✦ ${L('Suggest gifts', 'اقترح عليا')}</button>
-			</form>
+			<div class="fband__demo">
+				<p class="fband__q">“${esc(eg)}”</p>
+				<p class="fband__heard">${[heard.age != null && L(`age ${heard.age}`, `سن ${heard.age}`), ...heard.interests.map((i) => t(INTERESTS.find((x) => x.id === i).name)), heard.budget && `≤ ${heard.budget[1]}`].filter(Boolean).map((x) => `<i>${esc(x)}</i>`).join('')}</p>
+				<div class="fband__res">${demo.map(({ p, match }) => `<a href="#/p/${p.id}">${tile(p)}<b>${esc(t(p.name))}</b><span>${match}% ${L('match', 'مناسبة')}</span></a>`).join('')}</div>
+			</div>
 		</div>`)}
 
-		${sec('block--cream', `${head(L('How it works', 'بتشتغل إزاي'), L('Four steps, one happy face.', 'أربع خطوات، ووش فرحان.'))}
+		${sec('', `${head(L('How it works', 'بتشتغل إزاي'), L('Four steps to <em>a good face.</em>', 'أربع خطوات <em>لوش فرحان.</em>'))}
 			<ol class="steps">
-				${[[L('Find it', 'لاقيها'), L('Browse by moment or let the finder suggest from their age and interests.', 'تصفح حسب المناسبة أو خلّي المقترح يختار من سنه واهتماماته.')],
-					[L('Make it theirs', 'خليها بتاعته'), L('Engrave a name, pick the colour, choose the wrapping paper and the bow.', 'احفر اسم، اختار اللون، وورق التغليف والفيونكة.')],
-					[L('Write the card', 'اكتب الكارت'), L('Your words, your font, your card design — signed by you or by “a secret admirer”.', 'كلامك وخطك وشكل الكارت — بإمضتك أو «معجب سري».')],
-					[L('We deliver', 'واحنا نوصل'), L('Straight to them as a surprise, to you gift-ready, or for pickup.', 'ليه على طول كمفاجأة، أو ليك جاهزة، أو تعدي تاخدها.')]]
-					.map(([h, p], i) => `<li><span class="steps__n">0${i + 1}</span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}
+				${[[L('Find it', 'لاقيها'), L('Pick a moment, or describe them and let the finder suggest.', 'اختار مناسبة، أو اوصفه وخلي المقترح يختار.')],
+					[L('Make it theirs', 'خليها بتاعته'), L('Engrave a name, choose the colour, the wrapping and the ribbon.', 'احفر اسم، واختار اللون والتغليف والشريطة.')],
+					[L('Write the card', 'اكتب الكارت'), L('Your words on a printed card — signed by you, or by “your secret admirer”.', 'كلامك على كارت مطبوع — بإمضتك، أو «معجب سري».')],
+					[L('We deliver', 'واحنا نوصل'), L('To them as a surprise, to you gift-ready, or for pickup.', 'ليه كمفاجأة، أو ليك جاهزة، أو تعدي تاخدها.')]]
+					.map(([h, p], i) => `<li><span class="steps__n">${i + 1}</span><h3>${h}</h3><p>${p}</p></li>`).join('')}
 			</ol>`)}
 
-		${sec('', `${head(L('Loved this week', 'الأكثر حباً الأسبوع ده'), L('What people are sending right now.', 'اللي الناس بتبعته دلوقتي.'))}
+		${sec('block--tint', `${head(L('Loved this week', 'الأكثر طلباً الأسبوع ده'), L('What people are <em>sending.</em>', 'اللي الناس <em>بتبعته.</em>'))}
 			<div class="grid">${trending.map((p) => productCard(p)).join('')}</div>
-			<p class="center"><a class="btn btn--ghost" href="#/shop">${L('See all gifts', 'كل الهدايا')} →</a></p>`)}
+			<p class="center"><a class="btn btn--ink" href="#/shop">${L('See all gifts', 'كل الهدايا')} →</a></p>`)}
 
-		${sec('block--cream', `${head(L('Three ways to give', 'تلات طرق للإهداء'), L('You choose how the moment happens.', 'انت اللي تختار اللحظة تحصل إزاي.'))}
-			<div class="ways">${DELIVERY.map((d) => `<article class="way"><span class="way__e">${d.emoji}</span><h3>${t(d.name)}</h3><p>${t(d.line)}</p></article>`).join('')}</div>`)}
+		${sec('', `${head(L('Delivery', 'التوصيل'), L('Three ways <em>to give.</em>', 'تلات طرق <em>للإهداء.</em>'))}
+			<div class="ways">${DELIVERY.map((d) => `<article class="way${d.id === 'surprise' ? ' way--secret' : ''}"><span class="way__e">${d.emoji}</span><h3>${t(d.name)}</h3><p>${t(d.line)}</p></article>`).join('')}</div>`)}
 
-		${sec('', `${head('FAQ', L('Good questions', 'أسئلة حلوة'))}
+		${sec('block--tint', `${head('FAQ', L('Good <em>questions.</em>', 'أسئلة <em>حلوة.</em>'))}
 			<div class="faq" id="faq">${[
-				[L('Will they find out it was me?', 'هيعرف إنه أنا؟'), L('Only if you want. Tick “send anonymously” and the card is signed “a secret admirer”. The courier won’t say your name either.', 'لو انت عايز بس. علّم على «ابعتها من غير اسم» والكارت هيتمضي «معجب سري». والمندوب مش هيقول اسمك.')],
-				[L('How does the gift finder choose?', 'المقترح بيختار إزاي؟'), L('It scores every gift on age fit, their interests, your budget, the occasion and the vibe you want — and tells you why each one made the list.', 'بيدي كل هدية نقط على السن والاهتمامات والميزانية والمناسبة والإحساس اللي عايزه — ويقولك ليه كل واحدة اتختارت.')],
-				[L('Can I see the card before it goes?', 'أقدر أشوف الكارت قبل ما يتبعت؟'), L('Yes — the preview updates as you type, and after you order you get the same link the recipient will open.', 'أيوه — المعاينة بتتغير وانت بتكتب، وبعد الطلب بتاخد نفس اللينك اللي هيفتحه.')],
-				[L('How do I pay?', 'بدفع إزاي؟'), L('Cash or card on delivery, or an InstaPay transfer once we confirm by phone. We never ask for card numbers on the site.', 'كاش أو كارت عند الاستلام، أو تحويل إنستاباي بعد ما نأكد معاك بالتليفون. عمرنا ما هنطلب رقم كارت على الموقع.')],
+				[L('Will they find out it was me?', 'هيعرف إنه أنا؟'), L('Only if you want. Turn on “send anonymously” and the card is signed “your secret admirer”. The courier won’t say your name either.', 'لو انت عايز بس. شغّل «ابعتها من غير اسم» والكارت هيتمضي «معجب سري». والمندوب مش هيقول اسمك.')],
+				[L('Are these real products?', 'المنتجات دي حقيقية؟'), L('Yes — real brands, bought from authorised sellers in Egypt. Prices move with the market; we confirm the final price when we call you.', 'أيوه — ماركات حقيقية من موزعين معتمدين في مصر. الأسعار بتتغير مع السوق، وبنأكد السعر النهائي لما نكلمك.')],
+				[L('How does the gift finder choose?', 'المقترح بيختار إزاي؟'), L('It scores every gift on age, interests, your budget, the occasion and the feeling you want — and shows you the reasons.', 'بيدي كل هدية نقط على السن والاهتمامات والميزانية والمناسبة والإحساس — ويوريك الأسباب.')],
+				[L('How do I pay?', 'بدفع إزاي؟'), L('Cash or card on delivery, or InstaPay after we confirm by phone. We never ask for card numbers on the site.', 'كاش أو كارت عند الاستلام، أو إنستاباي بعد ما نأكد بالتليفون. عمرنا ما هنطلب رقم كارت على الموقع.')],
 				[L('How fast is delivery?', 'التوصيل بياخد قد إيه؟'), L('Next day in Cairo and Giza, 2–3 days elsewhere. Pick a date and we’ll hold it until then.', 'تاني يوم في القاهرة والجيزة، ٢–٣ أيام في باقي المحافظات. اختار يوم واحنا نستنى لحد ساعتها.')]
 			].map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`)}`;
 	},
-	leave() { stop?.(); stop = null; },
 	after(main) {
-		/* the envelope: one card out at a time; "another" slips it back and pulls the next, and it turns by itself until touched */
-		const slip = $('#hero-env .env__slip', main);
-		let i = Math.floor(Math.random() * SAMPLE_NOTES.length);
-		const draw = () => { const n = SAMPLE_NOTES[i % SAMPLE_NOTES.length]; slip.innerHTML = giftCard({ design: n.card, msg: t(n), from: t(n.by) }); };
-		const next = () => {
-			i++;
-			if (REDUCE) return draw();
-			slip.classList.add('is-in');
-			setTimeout(() => { draw(); requestAnimationFrame(() => slip.classList.remove('is-in')); }, 380);
-		};
-		draw();
-		const timer = REDUCE ? 0 : setInterval(() => { if (!document.hidden) next(); }, 7000);
-		stop = () => clearInterval(timer);
-		$('#another', main).onclick = () => { clearInterval(timer); next(); };
-
-		/* the one-sentence finder hands its text to the finder page */
 		const q = $('#ask-q', main);
-		for (const b of main.querySelectorAll('.ftease__eg .chip')) b.onclick = () => { q.value = b.textContent; q.focus(); };
+		for (const b of main.querySelectorAll('.ask__eg .chip')) b.onclick = () => { q.value = b.textContent; q.focus(); };
 		$('#ask', main).onsubmit = (e) => { e.preventDefault(); location.hash = `#/finder?q=${encodeURIComponent(q.value.trim())}`; };
 		q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#ask', main).requestSubmit(); } });
 	}

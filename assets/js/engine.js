@@ -9,17 +9,17 @@ export const WHO = [
 	{ id: 'partner', emoji: '💞', name: { en: 'My partner', ar: 'شريكي' }, cats: ['couples'] },
 	{ id: 'child', emoji: '🧒', name: { en: 'A child', ar: 'طفل' }, cats: ['kids', 'birthday'] },
 	{ id: 'baby', emoji: '👶', name: { en: 'A new baby', ar: 'مولود' }, cats: ['baby'] },
-	{ id: 'parent', emoji: '👵', name: { en: 'A parent / elder', ar: 'أب أو أم' }, cats: ['family', 'thanks', 'wellness'] },
-	{ id: 'host', emoji: '🏡', name: { en: 'A family I’m visiting', ar: 'عيلة رايح أزورها' }, cats: ['family', 'thanks'] },
+	{ id: 'parent', emoji: '👵', name: { en: 'A parent / elder', ar: 'أب أو أم' }, cats: ['family', 'thanks', 'wellness', 'eid'] },
+	{ id: 'host', emoji: '🏡', name: { en: 'A family I’m visiting', ar: 'عيلة رايح أزورها' }, cats: ['family', 'thanks', 'eid'] },
 	{ id: 'friend', emoji: '🤝', name: { en: 'A friend', ar: 'صاحب' }, cats: ['friends', 'birthday'] },
 	{ id: 'colleague', emoji: '💼', name: { en: 'A colleague', ar: 'زميل شغل' }, cats: ['thanks', 'friends', 'wellness'] }
 ];
 
 export const BUDGETS = [
-	{ id: 'b1', range: [0, 500], name: { en: 'Under 500', ar: 'أقل من ٥٠٠' } },
-	{ id: 'b2', range: [400, 1000], name: { en: '500 – 1,000', ar: '٥٠٠ – ١٠٠٠' } },
-	{ id: 'b3', range: [900, 2000], name: { en: '1,000 – 2,000', ar: '١٠٠٠ – ٢٠٠٠' } },
-	{ id: 'b4', range: [1800, 99999], name: { en: '2,000+', ar: '+٢٠٠٠' } }
+	{ id: 'b1', range: [0, 600], name: { en: 'Under 600', ar: 'أقل من ٦٠٠' } },
+	{ id: 'b2', range: [500, 1500], name: { en: '600 – 1,500', ar: '٦٠٠ – ١٥٠٠' } },
+	{ id: 'b3', range: [1400, 5000], name: { en: '1,500 – 5,000', ar: '١٥٠٠ – ٥٠٠٠' } },
+	{ id: 'b4', range: [4500, 99999], name: { en: '5,000+', ar: '+٥٠٠٠' } }
 ];
 
 /* words → interests, in both languages; matched as substrings so plurals and "يحب الـ…" still hit */
@@ -29,30 +29,30 @@ const WORDS = {
 	reading: ['read', 'book', 'novel', 'قراي', 'قراء', 'كتب', 'كتاب', 'رواي'],
 	art: ['art', 'draw', 'paint', 'craft', 'رسم', 'فن', 'تلوين'],
 	music: ['music', 'song', 'guitar', 'piano', 'sing', 'مزيك', 'موسيق', 'اغاني', 'أغاني'],
-	cooking: ['cook', 'bake', 'food', 'chef', 'kitchen', 'sweet', 'طبخ', 'أكل', 'اكل', 'حلويات', 'مطبخ'],
+	cooking: ['cook', 'bake', 'food', 'chef', 'kitchen', 'sweet', 'chocolate', 'dessert', 'طبخ', 'أكل', 'اكل', 'حلويات', 'حلو', 'شوكولات', 'مطبخ'],
 	coffee: ['coffee', 'tea', 'espresso', 'قهو', 'شاي'],
 	fitness: ['sport', 'gym', 'fitness', 'run', 'football', 'yoga', 'رياض', 'كورة', 'جري', 'يوجا'],
 	travel: ['travel', 'trip', 'adventure', 'سفر', 'رحل'],
-	fashion: ['fashion', 'cloth', 'jewel', 'style', 'موض', 'لبس', 'اكسسوار', 'إكسسوار'],
+	fashion: ['fashion', 'cloth', 'jewel', 'style', 'watch', 'bracelet', 'sunglass', 'موض', 'لبس', 'اكسسوار', 'إكسسوار', 'ساعات', 'نضار', 'مجوهرات'],
 	beauty: ['beauty', 'makeup', 'skin', 'self-care', 'تجميل', 'ميكب', 'بشر', 'عناية'],
 	plants: ['plant', 'garden', 'flower', 'زرع', 'نبات', 'ورد', 'جنين'],
 	home: ['home', 'decor', 'house', 'interior', 'بيت', 'ديكور'],
-	movies: ['movie', 'film', 'netflix', 'series', 'فيلم', 'أفلام', 'افلام', 'مسلسل'],
+	writing: ['writ', 'journal', 'notebook', 'diary', 'poet', 'كتاب', 'يكتب', 'بتكتب', 'نوت', 'مذكرات', 'شعر'],
 	outdoors: ['outdoor', 'camp', 'hik', 'beach', 'nature', 'طبيع', 'بحر', 'تخييم'],
-	science: ['science', 'space', 'planet', 'star', 'robot', 'experiment', 'علوم', 'فضاء', 'كواكب', 'نجوم', 'روبوت'],
-	toys: ['toy', 'lego', 'puzzle', 'board game', 'لعب', 'ليجو', 'ألغاز', 'الغاز'],
+	science: ['science', 'space', 'planet', 'robot', 'experiment', 'puzzle', 'brain', 'علوم', 'فضاء', 'كواكب', 'روبوت', 'ألغاز', 'الغاز', 'ذكاء'],
+	toys: ['toy', 'lego', 'board game', 'card game', 'dino', 'لعب', 'ليجو', 'ديناصور'],
 	photography: ['photo', 'camera', 'تصوير', 'كاميرا'],
 	wellness: ['relax', 'pamper', 'spa day', 'spa night', 'calm', 'sleep', 'stress', 'sick', 'استرخ', 'سبا', 'نوم', 'تعبان', 'عيان'],
-	animals: ['dino', 'animal', 'cat', 'dog', 'ديناصور', 'حيوان', 'قطط', 'كلاب']
+	cars: ['car', 'racing', 'formula', 'عربي', 'عربيات', 'سيارات', 'سباق']
 };
 const WHO_WORDS = {
 	partner: ['wife', 'husband', 'girlfriend', 'boyfriend', 'fiance', 'fiancee', 'fiancé', 'partner', 'spouse', 'مراتي', 'جوزي', 'خطيب', 'حبيب', 'زوج'],
 	baby: ['newborn', 'baby', 'مولود', 'بيبي', 'رضيع'],
 	child: ['son', 'daughter', 'nephew', 'niece', 'kid', 'child', 'boy', 'girl', 'ابني', 'بنتي', 'ابن', 'طفل', 'عيل', 'ولد'],
-	parent: ['mom', 'mother', 'dad', 'father', 'grandma', 'grandpa', 'grandmother', 'grandfather', 'grandparent', 'mum', 'ماما', 'بابا', 'امي', 'أمي', 'ابويا', 'أبويا', 'جد', 'تيتا'],
+	parent: ['mom', 'mother', 'dad', 'father', 'grandma', 'grandpa', 'grandmother', 'grandfather', 'grandparent', 'mum', 'aunt', 'auntie', 'uncle', 'خالتي', 'عمتي', 'خالي', 'عمي', 'ماما', 'بابا', 'امي', 'أمي', 'ابويا', 'أبويا', 'جد', 'تيتا'],
 	host: ['visit', 'visiting', 'host', 'in-law', 'زيار', 'حما', 'نسايب'],
 	colleague: ['colleague', 'boss', 'coworker', 'manager', 'teacher', 'زميل', 'مدير', 'مدرس'],
-	friend: ['friend', 'bestie', 'buddy', 'صاحب', 'صديق']
+	friend: ['friend', 'bestie', 'buddy', 'sister', 'brother', 'sibling', 'cousin', 'أختي', 'اختي', 'أخويا', 'اخويا', 'أخي', 'اخي', 'صاحب', 'صديق']
 };
 const BUDGET_WORDS = { cheap: [0, 500], 'under 500': [0, 500], 'رخيص': [0, 500], fancy: [1500, 99999], luxury: [1500, 99999], 'فخم': [1500, 99999] };
 
@@ -69,16 +69,19 @@ export function parse(sentence) {
 	const out = { interests: [] };
 	for (const [id, ws] of Object.entries(WORDS)) if (ws.some((w) => has(s, w))) out.interests.push(id);
 	for (const [id, ws] of Object.entries(WHO_WORDS)) if (ws.some((w) => has(s, w, true))) { out.who = id; break; }
-	const age = s.match(/(\d{1,2})\s*(?:-?\s*)(?:years?|yrs?|yo|y\/o|سن|سنين|سنة|سنه)/) || s.match(/(?:aged?|عنده|عمره|سنه|سنها)\s*(\d{1,2})/);
+	const age = s.match(/(\d{1,2})\s*(?:-?\s*)(?:years?|yrs?|yo|y\/o|سن|سنين|سنة|سنه)/) || s.match(/(?:aged?|turns?|turning|عنده|عمره|سنه|سنها|هيتم|هتتم|تمت|تم)\s*(\d{1,2})\b/);
 	if (age) out.age = +age[1];
 	if (/month|شهر|شهور/.test(s) && !out.age) out.age = 0;
-	const money = s.match(/(\d{3,5})\s*(?:egp|le|pounds?|جنيه|ج)/);
+	const money = s.match(/(\d{3,5})\s*(?:egp|le|pounds?|جنيه|ج)/) || s.match(/(?:under|below|less than|max|up to|budget(?: of| is)?|within|أقل من|تحت|لحد|ميزانية|ميزانيتي)\s*(?:egp|le)?\s*(\d{3,5})/);
 	if (money) out.budget = [0, +money[1]];
+	const near = s.match(/(?:around|about|approx\.?|roughly|~|حوالي|في حدود)\s*(?:egp|le)?\s*(\d{3,5})/);
+	if (near) out.budget = [Math.round(near[1] * 0.7), Math.round(near[1] * 1.3)];
 	for (const [w, r] of Object.entries(BUDGET_WORDS)) if (s.includes(w)) out.budget = r;
 	if (/surprise|anonym|secret|سر|مفاجأ|مفاجئ/.test(s)) out.secret = true;
 	if (/birthday|عيد ميلاد/.test(s)) out.cat = 'birthday';
 	if (/get well|sick|hospital|عيان|مستشفى|سلامة/.test(s)) out.cat = 'wellness';
 	if (/thank|شكر/.test(s)) out.cat = 'thanks';
+	if (/ramadan|eid|iftar|رمضان|العيد|عيد الفطر|عيد الأضحى|فطار|عيدية/.test(s)) out.cat = 'eid';
 	return out;
 }
 

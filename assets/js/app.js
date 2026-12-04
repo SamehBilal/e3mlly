@@ -34,7 +34,7 @@ function header() {
 		</nav>
 		<div class="hd__end">
 			<button class="hd__lang" type="button" id="lang" aria-label="${L('Switch to Arabic', 'Switch to English')}">${LANG === 'ar' ? 'EN' : 'ع'}</button>
-			<a class="hd__cart" href="#/cart" aria-label="${L(`Cart, ${n} items`, `السلة، ${num(n)}`)}">🛍️<b ${n ? '' : 'hidden'}>${num(n)}</b></a>
+			<a class="hd__cart" href="#/cart" aria-label="${L(`Cart, ${n} items`, `السلة، ${num(n)}`)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5.5-1.5S9 8 12 8c3 0 6-1 5.5-1.5S13.5 5 12 8"/></svg><b ${n ? '' : 'hidden'}>${num(n)}</b></a>
 		</div>
 	</div>`;
 	$('#lang').onclick = () => { setLang(LANG === 'ar' ? 'en' : 'ar'); header(); footer(); route(); };
@@ -46,7 +46,7 @@ function footer() {
 			<p>${L('Gift ideas, gift-wrapping and surprises — from one sentence about someone you love.', 'أفكار هدايا وتغليف ومفاجآت — من جملة واحدة عن حد بتحبه.')}</p></div>
 		<div><h4>${L('Shop by', 'تسوق حسب')}</h4>${CATEGORIES.map((c) => `<a href="#/shop?cat=${c.id}">${c.emoji} ${t(c.name)}</a>`).join('')}</div>
 		<div><h4>${L('Help', 'مساعدة')}</h4><a href="#/finder">${L('Gift finder', 'دوّرلي على هدية')}</a><a href="#/orders">${L('Track an order', 'تتبع طلب')}</a><a href="#/?s=faq">${L('FAQ', 'أسئلة')}</a></div>
-	</div><p class="wrap ft__small">◆ ${L('Made with love in Egypt', 'معمول بحب في مصر')} ◆ ${new Date().getFullYear()}</p>`;
+	</div><p class="wrap ft__small">© ${new Date().getFullYear()} e3mlly · ${L('Made in Egypt', 'صنع في مصر')} · ${L('Prices are approximate and confirmed by phone. Product photos from Wikimedia Commons, credited on each product.', 'الأسعار تقريبية وبتتأكد بالتليفون. صور المنتجات من ويكيميديا كومنز، ومذكور صاحب كل صورة في صفحة المنتج.')}</p>`;
 }
 
 let current = null;

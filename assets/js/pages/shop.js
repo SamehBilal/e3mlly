@@ -33,7 +33,7 @@ export default {
 			</div>
 			<p class="shop__count" id="count" aria-live="polite"></p>
 			<div class="grid" id="grid"></div>
-			<div class="empty" id="empty" hidden><p>🫙 ${L('Nothing matches all of that.', 'مفيش حاجة تطابق كل ده.')}</p><a class="btn btn--lime" href="#/finder">✦ ${L('Ask the gift finder instead', 'اسأل المقترح')}</a></div>
+			<div class="empty" id="empty" hidden><p>🫙 ${L('Nothing matches all of that.', 'مفيش حاجة تطابق كل ده.')}</p><a class="btn btn--main" href="#/finder">${L('Ask the gift finder instead', 'اسأل المقترح')}</a></div>
 		</section>`;
 	},
 	after(main, _, q) {

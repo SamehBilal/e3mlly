@@ -13,6 +13,6 @@ export default {
 			<header><a href="#/done/${o.id}"><b>${esc(o.id)}</b></a><span>${fmt(o.at)}</span><b>${money(o.total)}</b></header>
 			<p class="order__items">${o.lines.map((l) => `${byId(l.product).emoji} ${esc(t(byId(l.product).name))}${l.delivery.mode === 'surprise' ? ` → ${esc(l.delivery.name)}` : ''}`).join(' · ')}</p>
 			${track(o)}
-		</article>`).join('') : `<div class="empty"><p>📦 ${L('No orders yet.', 'لسه مفيش طلبات.')}</p><a class="btn btn--lime" href="#/finder">✦ ${L('Find a gift', 'دوّر على هدية')}</a></div>`}</section>`;
+		</article>`).join('') : `<div class="empty"><p>📦 ${L('No orders yet.', 'لسه مفيش طلبات.')}</p><a class="btn btn--main" href="#/finder">${L('Find a gift', 'دوّر على هدية')}</a></div>`}</section>`;
 	}
 };
