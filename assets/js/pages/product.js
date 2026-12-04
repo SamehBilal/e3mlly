@@ -5,6 +5,7 @@ import { L, t, esc, $, $$, money, cart, favs, linePrice, deliveryFee } from '../
 import { byId, catById, WRAPS, CARDS, FONTS, DELIVERY, ADDONS, CITIES, PRODUCTS, commonsUrl } from '../data.js';
 import { tile, tag, giftBox, giftCard, productCard, chip, toast } from '../ui.js';
 import { icon } from '../icons.js';
+import { waLink, orderText, share } from '../share.js';
 
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
 const ph = (v) => esc(t(v));
@@ -14,6 +15,7 @@ let s = null; // what's being chosen for this gift
 
 export default {
 	title: ([id]) => t(byId(id)?.name) || L('Gift', 'هدية'),
+	meta: ([id]) => { const p = byId(id); return p && { desc: `${p.brand} · ${money(p.price)} — ${t(p.desc)} ${L('Gift-wrapped with your card, delivered as a surprise.', 'متغلفة ومعاها كارتك، وبتوصل مفاجأة.')}`, image: p.img }; },
 	render([id], q) {
 		const p = byId(id);
 		if (!p) return `<section class="wrap phead"><h1>${L('That gift wandered off.', 'الهدية دي مش موجودة.')}</h1><a class="btn btn--main" href="#/shop">${L('Back to the shop', 'ارجع للمتجر')}</a></section>`;
@@ -42,12 +44,14 @@ export default {
 					<div class="qty" role="group" aria-label="${L('Quantity', 'الكمية')}"><button type="button" data-q="-1" aria-label="${L('One less', 'أقل')}">−</button><output id="qty">${s.qty}</output><button type="button" data-q="1" aria-label="${L('One more', 'أكتر')}">+</button></div>
 					<div class="pdp__buy"><button class="btn btn--main btn--block" type="button" id="add">${icon('bag')}${old ? L('Save changes', 'احفظ التعديل') : L('Add to cart', 'أضف للسلة')}</button><button type="button" class="pcard__fav pdp__fav${favs.has(p.id) ? ' is-on' : ''}" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${L('Save', 'احفظ')}">${icon('heart')}</button></div>
 					<p class="err" id="err" role="alert" hidden></p>
+					<a class="btn btn--wa btn--block" id="wa" href="#" target="_blank" rel="noopener">${icon('whatsapp')}${L('Order on WhatsApp', 'اطلب على واتساب')}</a>
+					<p class="pdp__wa">${L('Same gift, same choices — we confirm on chat.', 'نفس الهدية ونفس الاختيارات — بنأكد معاك على الشات.')}</p>
 				</div>
 			</aside>
 
 			<div class="pdp__steps">
 				<header class="pdp__head">
-					<p class="pdp__brand">${esc(p.brand)}</p>
+					<p class="pdp__brand">${esc(p.brand)}<button type="button" class="pdp__share" id="share">${icon('share')}${L('Share', 'شارك')}</button></p>
 					<h1>${esc(t(p.name))}</h1>
 					<p class="pdp__price">${tag(money(p.price))}<span class="pdp__cats">${p.cats.map((c) => `<a href="#/shop?cat=${c}">${icon(catById(c).icon)}${t(catById(c).name)}</a>`).join('')}</span></p>
 					<p class="lede">${esc(t(p.desc))}</p>
@@ -176,6 +180,9 @@ export default {
 			if (q.edit) { cart.update(q.edit, s); toast(L('Saved', 'اتحفظ')); location.hash = '#/cart'; }
 			else { cart.add(s); toast(L('In your cart', 'في السلة')); location.hash = '#/cart'; }
 		};
+
+		$('#wa', main).onclick = (e) => { e.currentTarget.href = waLink(orderText([s])); };
+		$('#share', main).onclick = () => share({ title: t(p.name), text: L(`Look at this gift: ${t(p.name)}`, `شوف الهدية دي: ${t(p.name)}`) });
 
 		paint();
 	}
